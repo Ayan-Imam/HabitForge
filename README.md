@@ -43,3 +43,13 @@ For example, checking in on Monday and Tuesday gives a streak of two. It stays a
 Weekly habits use the same algorithm with Monday–Sunday periods. Multiple check-ins in one week count as one week toward the streak. A fully missed week breaks the run.
 
 The [check-in route](routes/habitRoutes.js) accepts at most one completion per habit per calendar day, including for weekly habits. Each accepted completion adds 10 XP. The level is `Math.floor(Math.sqrt(xp) * 0.1)`. A duplicate check-in returns HTTP 409. [Reward processing](utils/checkInRewards.js) records the last credited history length for each habit so retries can finish interrupted updates without crediting the same completion twice.
+
+### UTC timestamps and local calendar days
+
+MongoDB stores a date as milliseconds since the Unix epoch. The API and CSV represent each instant in UTC with a trailing `Z`. The server's timezone defines the calendar day for streaks and duplicate checks.
+
+The server uses `startOfDay(now)` and `addDays(today, 1)` from date-fns to get two local midnights. MongoDB compares the corresponding UTC instants using an inclusive lower bound and an exclusive upper bound. For example, in India (UTC+05:30), December 14, 2026 includes timestamps from `2026-12-13T18:30:00Z` up to, but excluding, `2026-12-14T18:30:00Z`.
+
+Streak gaps use `differenceInCalendarDays` or `differenceInCalendarWeeks`. Calendar arithmetic handles days that last 23 or 25 hours during daylight-saving transitions. The seed follows the timezone of its Node process. The [dashboard](client/src/components/activity.js) groups timestamps in the browser's timezone, so a browser in a different timezone can show a check-in on an adjacent day. For matching local results, run the seed, API and browser in the same timezone.
+
+Run `npm test` for the streak and XP examples, and `npm --prefix client test -- --watchAll=false --runInBand` for the dashboard and access checks.
