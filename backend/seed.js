@@ -61,13 +61,6 @@ async function seedAccount({ key, _id: userId, username, email, isPremium, habit
   if (account && key !== 'demo') return;
 
   const records = generateHabits(today, userId, habitCount);
-  const xp = records.reduce((sum, habit) => sum + habit.completionHistory.length * CHECK_IN_XP, 0);
-  if (!account) {
-    await User.create({
-      _id: userId, username, isPremium, email, password: randomUUID(),
-      xp, level: calculateLevel(xp),
-    });
-  }
   for (const record of records) {
     // Replace only the matching fixture, retaining its MongoDB ID and dashboard links.
     const match = { userId, title: record.title, icon: record.icon };
@@ -75,6 +68,15 @@ async function seedAccount({ key, _id: userId, username, email, isPremium, habit
     // Give new samples a stable ID so simultaneous first runs cannot insert duplicates.
     const id = previous?._id ?? createHash('sha256').update(userId + record.title).digest('hex').slice(0, 24);
     await Habit.replaceOne({ ...match, _id: id }, record, { upsert: true, timestamps: false });
+  }
+  const stored = await Habit.find({ userId }).select('completionHistory').lean();
+  const total = stored.reduce((sum, habit) => sum + habit.completionHistory.length, 0);
+  const xp = total * CHECK_IN_XP;
+  const progress = { username, isPremium, xp, level: calculateLevel(xp) };
+  if (account) {
+    await User.updateOne({ _id: userId, email }, { $set: progress });
+  } else {
+    await User.create({ _id: userId, email, password: randomUUID(), ...progress });
   }
   console.log('Demo history ready for', userId);
 }
