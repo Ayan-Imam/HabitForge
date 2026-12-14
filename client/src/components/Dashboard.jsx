@@ -52,7 +52,7 @@ function Analytics({ habits, selected, setSelected, period, setPeriod, dark }) {
 export default function Dashboard({ account, dark }) {
   const { data: habits, error, refresh } = useResource(account, 'analytics');
   const [params, setParams] = useSearchParams();
-  const [period, setPeriod] = useState('30');
+  const [period, setPeriod] = useState(account === 'demo' ? '90' : '30');
 
   if (error?.status === 403) return <Navigate to="/upgrade" replace />;
   if (error) return <p role="alert">{error.message} <button onClick={refresh}>Retry</button></p>;
