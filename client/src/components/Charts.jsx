@@ -4,10 +4,10 @@ import { CalendarCheck, ChartNoAxesCombined, CircleCheckBig, Flame } from 'lucid
 import { summarize } from './activity';
 
 const palette = [
-  { Icon: CircleCheckBig, color: '#6759ee' },
-  { Icon: CalendarCheck, color: '#0ca888' },
-  { Icon: Flame, color: '#ff8135' },
-  { Icon: ChartNoAxesCombined, color: '#3984f6' },
+  { Icon: CircleCheckBig, color: '#ff6937' },
+  { Icon: CalendarCheck, color: '#d99035' },
+  { Icon: Flame, color: '#ff512b' },
+  { Icon: ChartNoAxesCombined, color: '#ce7858' },
 ];
 
 function areaFill(color) {
@@ -60,10 +60,10 @@ export function Consistency({ days, dark }) {
   const [showAverage, setShowAverage] = useState(true);
   const counts = days.map(day => day.count);
   const average = counts.reduce((sum, count) => sum + count, 0) / days.length;
-  const accent = dark ? '#a096ff' : '#6455ed';
-  const surface = dark ? '#1e2130' : '#ffffff';
+  const accent = dark ? '#ff6737' : '#bf3b0d';
+  const surface = dark ? '#19191c' : '#ffffff';
   const ticks = {
-    color: dark ? '#adb3c7' : '#73798c',
+    color: dark ? '#aaa8ad' : '#726661',
     font: { family: 'Manrope Variable, sans-serif', size: 12, weight: 500 },
     padding: 9,
   };
@@ -78,7 +78,7 @@ export function Consistency({ days, dark }) {
       },
       {
         label: 'Average', data: counts.map(() => average), hidden: !showAverage,
-        borderColor: dark ? '#b2b7cb' : '#9da5bc', borderWidth: 1.5, borderDash: [5, 5],
+        borderColor: dark ? '#bcb5b2' : '#a99891', borderWidth: 1.5, borderDash: [5, 5],
         pointRadius: 0, pointHoverRadius: 0,
       },
     ],
@@ -94,7 +94,7 @@ export function Consistency({ days, dark }) {
       },
       y: {
         beginAtZero: true, suggestedMax: 1, border: { display: false, dash: [4, 4] },
-        grid: { color: dark ? '#35394d' : '#e6e8f0', drawTicks: false },
+        grid: { color: dark ? '#343438' : '#e1dad4', drawTicks: false },
         ticks: { ...ticks, precision: 0, maxTicksLimit: 6 },
       },
     },
