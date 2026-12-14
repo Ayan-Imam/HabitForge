@@ -1,4 +1,4 @@
-const { differenceInCalendarDays } = require('date-fns');
+const { differenceInCalendarDays, differenceInCalendarWeeks } = require('date-fns');
 
 const CHECK_IN_XP = 10;
 
@@ -11,14 +11,19 @@ function awardCheckIn(currentXp = 0) {
   return { xp, level: calculateLevel(xp) };
 }
 
-// History is appended in chronological order. Yesterday still counts while today is open.
-function calculateStreak(history, now = new Date()) {
+function weeksApart(later, earlier) {
+  return differenceInCalendarWeeks(later, earlier, { weekStartsOn: 1 });
+}
+
+// Scan the consecutive tail, allowing the current day or week to remain open.
+function calculateStreak(history, now = new Date(), frequency = 'daily') {
+  const periodsApart = frequency === 'weekly' ? weeksApart : differenceInCalendarDays;
   const lastCompletedDate = history.at(-1);
-  if (!lastCompletedDate || differenceInCalendarDays(now, lastCompletedDate) > 1) return 0;
+  if (!lastCompletedDate || periodsApart(now, lastCompletedDate) > 1) return 0;
 
   let streak = 1;
   for (let i = history.length - 1; i > 0; i--) {
-    const gap = differenceInCalendarDays(history[i], history[i - 1]);
+    const gap = periodsApart(history[i], history[i - 1]);
     if (gap > 1) break;
     if (gap === 1) streak++;
   }
