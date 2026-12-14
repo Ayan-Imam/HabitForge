@@ -7,6 +7,7 @@ const originalFetch = global.fetch;
 const account = { username: 'Alex Morgan', accounts: [], freeLimit: 3, isPremium: false };
 
 beforeEach(() => {
+  sessionStorage.setItem('demoAccount', 'alex');
   global.fetch = jest.fn(async url => ({
     ok: true,
     json: async () => url.endsWith('/account') ? account : [],
@@ -14,6 +15,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  sessionStorage.removeItem('demoAccount');
   global.fetch = originalFetch;
   window.history.replaceState(null, '', '/');
 });
@@ -38,4 +40,27 @@ test('Pro can open the export view directly', async () => {
   global.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ ...account, isPremium: true }) });
   render(<App />);
   expect(await screen.findByRole('button', { name: 'Download CSV' })).toBeInTheDocument();
+});
+
+test('a new session loads the Pro demo with the 90-day range selected', async () => {
+  sessionStorage.removeItem('demoAccount');
+  const originalObserver = window.ResizeObserver;
+  window.ResizeObserver = class {
+    observe() {}
+    disconnect() {}
+  };
+  const demo = { username: 'Demo User', accounts: [], isPremium: true };
+  global.fetch.mockImplementation(async url => ({
+    ok: true,
+    json: async () => url.endsWith('/account')
+      ? demo
+      : [{ _id: 'sample', title: 'Read', completionHistory: [new Date().toISOString()] }],
+  }));
+  try {
+    render(<App />);
+    expect(await screen.findByLabelText('Time range')).toHaveValue('90');
+    expect(global.fetch.mock.calls[0][1].headers['X-Demo-Account']).toBe('demo');
+  } finally {
+    window.ResizeObserver = originalObserver;
+  }
 });
