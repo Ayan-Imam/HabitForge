@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowUpRight, Check, Circle, Flame, Plus } from 'lucide-react';
+import { ArrowUpRight, Award, Check, Circle, Flame, Plus, X } from 'lucide-react';
 import StreakBadges from '../components/StreakBadges';
 import { request, useResource } from '../api';
 
 export default function HabitsPage({ account, user, refreshAccount }) {
   const { data: habits, error, refresh } = useResource(account, 'habits');
   const [creating, setCreating] = useState(false);
+  const [unlocked, setUnlocked] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -15,7 +16,10 @@ export default function HabitsPage({ account, user, refreshAccount }) {
     setMessage('');
     try {
       const result = await request(account, path, { method: 'POST', body });
-      if (result.unlockedBadge) refreshAccount({ background: true });
+      if (result.unlockedBadge) {
+        setUnlocked(result.unlockedBadge);
+        refreshAccount({ background: true });
+      }
       setCreating(false);
       refresh();
     } catch (failure) {
@@ -57,6 +61,13 @@ export default function HabitsPage({ account, user, refreshAccount }) {
         </form>
       )}
       {message && <p role="alert">{message}</p>}
+      {unlocked && (
+        <div className="badge-notice" role="status">
+          <Award size={22} />
+          <strong>You earned the {unlocked}-day streak badge!</strong>
+          <button onClick={() => setUnlocked(null)} aria-label="Dismiss badge notification"><X size={18} /></button>
+        </div>
+      )}
       {user.badges && <StreakBadges badges={user.badges} habits={habits} />}
       <section className="panel habit-list">
         <div className="panel-heading">
