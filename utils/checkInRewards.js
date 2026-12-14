@@ -1,3 +1,4 @@
+const Habit = require('../models/Habit');
 const User = require('../models/User');
 const { awardCheckIn } = require('../utils/gamification');
 
@@ -20,4 +21,16 @@ async function creditUser(userId, habitId, count) {
   }
 }
 
-module.exports = { creditUser };
+async function settleReward(habit) {
+  if (!habit.rewardPending) return;
+  const count = habit.completionHistory.length;
+  await creditUser(habit.userId, habit.id, count);
+
+  // A delayed retry may only clear its own completion.
+  await Habit.updateOne(
+    { _id: habit._id, rewardPending: true, completionHistory: { $size: count } },
+    { $set: { rewardPending: false } },
+  );
+}
+
+module.exports = { settleReward };
