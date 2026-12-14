@@ -2,7 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { startOfDay, addDays } = require('date-fns');
 const Habit = require('../models/Habit');
-const User = require('../models/User');
+const { createHabit, FREE_LIMIT } = require('../utils/habitLimit');
 const { calculateStreak } = require('../utils/gamification');
 const { settleReward } = require('../utils/checkInRewards');
 
@@ -15,13 +15,16 @@ router.param('id', (req, res, next, id) => {
   next();
 });
 
-function validateOwner(req, res, next) {
-  const userId = req.method === 'GET' ? req.query.userId : req.body?.userId;
-  if (!mongoose.isObjectIdOrHexString(userId)) {
-    return res.status(400).json({ error: 'A valid userId is required' });
+router.use((req, res, next) => {
+  const requested = req.query.userId ?? req.body?.userId;
+  if (requested !== undefined && requested !== req.user.id) {
+    return res.status(403).json({ error: 'Choose your own account.' });
   }
-  res.locals.userId = userId;
   next();
+});
+
+function ownedHabit(req) {
+  return { _id: req.params.id, userId: req.user._id };
 }
 
 function validateFields(req, res, next) {
@@ -41,17 +44,16 @@ function validateFields(req, res, next) {
   next();
 }
 
-router.post('/', validateOwner, validateFields, async (req, res) => {
-  const { userId, changes } = res.locals;
-  if (!await User.exists({ _id: userId })) {
-    return res.status(404).json({ error: 'User not found' });
+router.post('/', validateFields, async (req, res) => {
+  const habit = await createHabit(req.user, res.locals.changes);
+  if (!habit) {
+    return res.status(403).json({ error: `Free includes up to ${FREE_LIMIT} habits. Upgrade for unlimited habits.` });
   }
-  const habit = await Habit.create({ userId, ...changes });
   res.status(201).json(habit);
 });
 
-router.get('/', validateOwner, async (req, res) => {
-  const habits = await Habit.find({ userId: res.locals.userId }).sort({ createdAt: 1 });
+router.get('/', async (req, res) => {
+  const habits = await Habit.find({ userId: req.user._id }).sort({ createdAt: 1 });
   res.json(habits);
 });
 
@@ -61,14 +63,14 @@ function sendHabit(res, habit) {
 }
 
 router.get('/:id', async (req, res) => {
-  sendHabit(res, await Habit.findById(req.params.id));
+  sendHabit(res, await Habit.findOne(ownedHabit(req)));
 });
 
 router.route('/:id').put(validateFields, updateHabit).patch(validateFields, updateHabit);
 
 async function updateHabit(req, res) {
-  const habit = await Habit.findByIdAndUpdate(
-    req.params.id,
+  const habit = await Habit.findOneAndUpdate(
+    ownedHabit(req),
     { $set: res.locals.changes },
     { returnDocument: 'after', runValidators: true },
   );
@@ -76,11 +78,11 @@ async function updateHabit(req, res) {
 }
 
 router.delete('/:id', async (req, res) => {
-  const pending = await Habit.findOne({ _id: req.params.id, rewardPending: true });
+  const pending = await Habit.findOne({ ...ownedHabit(req), rewardPending: true });
   if (pending) await settleReward(pending);
 
-  const habit = await Habit.findOneAndDelete({ _id: req.params.id, rewardPending: { $ne: true } });
-  if (!habit && await Habit.exists({ _id: req.params.id })) {
+  const habit = await Habit.findOneAndDelete({ ...ownedHabit(req), rewardPending: { $ne: true } });
+  if (!habit && await Habit.exists(ownedHabit(req))) {
     return res.status(409).json({ error: 'Check-in in progress. Retry deletion.' });
   }
   if (!habit) return res.status(404).json({ error: 'Habit not found' });
@@ -88,11 +90,8 @@ router.delete('/:id', async (req, res) => {
 });
 
 router.post('/:id/check-in', async (req, res) => {
-  const current = await Habit.findById(req.params.id);
+  const current = await Habit.findOne(ownedHabit(req));
   if (!current) return sendHabit(res, null);
-  if (!await User.exists({ _id: current.userId })) {
-    return res.status(404).json({ error: 'User not found' });
-  }
   await settleReward(current);
 
   const now = new Date();
@@ -104,7 +103,7 @@ router.post('/:id/check-in', async (req, res) => {
   // Keep the date check and append in one write so concurrent requests cannot double count.
   const habit = await Habit.findOneAndUpdate(
     {
-      _id: current._id,
+      ...ownedHabit(req),
       frequency: current.frequency,
       rewardPending: { $ne: true },
       completionHistory: { $size: current.completionHistory.length, $not: { $elemMatch: dayRange } },
@@ -113,7 +112,7 @@ router.post('/:id/check-in', async (req, res) => {
     { returnDocument: 'after' },
   );
   if (!habit) {
-    const latest = await Habit.findById(req.params.id);
+    const latest = await Habit.findOne(ownedHabit(req));
     if (!latest) return sendHabit(res, null);
     await settleReward(latest);
     const duplicate = latest.completionHistory.some(date => date >= today && date < dayRange.$lt);
