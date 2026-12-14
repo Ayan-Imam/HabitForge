@@ -31,3 +31,13 @@ test('missing a day resets to zero and the next check-in starts at one', () => {
   assert.equal(calculateStreak(history, today), 0);
   assert.equal(calculateStreak([...history, today], today), 1);
 });
+
+test('weekly streaks count Monday through Sunday once per week', () => {
+  const sunday = new Date(2026, 0, 4);
+  const monday = new Date(2026, 0, 5);
+  const friday = new Date(2026, 0, 9);
+  const history = [sunday, monday, friday];
+  assert.equal(calculateStreak(history, friday, 'weekly'), 2);
+  assert.equal(calculateStreak(history, new Date(2026, 0, 18), 'weekly'), 2);
+  assert.equal(calculateStreak(history, new Date(2026, 0, 19), 'weekly'), 0);
+});
