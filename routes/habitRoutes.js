@@ -96,4 +96,12 @@ router.post('/:id/check-in', async (req, res) => {
   sendHabit(res, habit);
 });
 
+router.use((error, req, res, next) => {
+  if (error instanceof mongoose.Error.ValidationError) {
+    return res.status(400).json({ error: error.message });
+  }
+  console.error('Habit request failed:', error);
+  res.status(500).json({ error: 'Unable to process habit request' });
+});
+
 module.exports = router;
