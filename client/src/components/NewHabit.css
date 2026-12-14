@@ -1,0 +1,26 @@
+.new-habit, .new-habit label { display: grid; gap: 10px; font-weight: 650; }
+.new-habit { margin-top: 24px; gap: 22px; }
+.new-habit input, .new-habit select, .new-habit fieldset button {
+  color: var(--ink);
+  font: inherit;
+  border: 1px solid var(--line);
+  background: var(--page);
+  border-radius: 10px;
+  width: 100%;
+  height: 44px;
+  padding: 10px;
+}
+.new-habit input, .new-habit select { min-width: 0; font-size: 16px; font-weight: 500; }
+.new-habit select { appearance: auto; }
+.new-habit input[type=color] { padding: 4px; cursor: pointer; }
+.preferences { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }
+.new-habit fieldset { margin: 0; border: none; padding: 0; min-width: 0; }
+.new-habit fieldset div {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+.new-habit fieldset button { display: grid; place-items: center; }
+.new-habit fieldset button:hover { border-color: var(--muted); }
+.new-habit [aria-pressed=true] { color: var(--ember); border-color: var(--ember); background: var(--tint); }
