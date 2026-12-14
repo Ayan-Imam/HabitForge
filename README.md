@@ -20,9 +20,21 @@ npm start
 
 In another terminal, run `npm --prefix client start` from the same directory. Open [HabitForge](http://localhost:3000). The API listens on port 5000 by default.
 
+## Explore HabitForge
+
+The [homepage](http://localhost:3000/) explains how check-ins, streaks and badges work. Tap the four sample labels to try the rings. This preview resets when you leave the page and never changes your account.
+
+Open the [dashboard](http://localhost:3000/dashboard) to work with saved habits.
+
+- Choose **New habit** to set a name, frequency, color and icon.
+- Use the circle beside a habit to check in for today. The center shows completed habits out of all tracked habits. Up to ten habits each have a separate ring. Larger lists share the ten rings, which fill in proportion to their completed habits.
+- Press `/` to search by habit name or command, such as `check off`. Press Escape to clear the search.
+- Select a habit name or a floating label for its streak. Pro accounts also see personal bests, monthly check-ins and a link to filtered analytics.
+- Use the initials in the header to change demo accounts. The sun or moon button switches themes.
+
 ## Verify the 90-day seed
 
-A new session opens **Demo User** on the Pro dashboard. If the tab remembers another account, select Demo User in the header and open [Analytics](http://localhost:3000/analytics). Select **All habits** and **Last 90 days**.
+A new session uses **Demo User** by default. If the tab remembers another account, select Demo User in the header. Open [Analytics](http://localhost:3000/analytics) and select **All habits** and **Last 90 days**.
 
 The seed covers today and the previous 89 calendar days. With the eight sample habits alone, expect 425 check-ins on 85 active days, 4,250 XP and level 6. The line chart includes five zero-count days. The heatmap covers 365 days, with activity concentrated in the most recent 90.
 
