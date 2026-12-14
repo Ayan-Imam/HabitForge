@@ -7,13 +7,16 @@ const mongoose = require('mongoose');
 const { recoverRewards } = require('./utils/checkInRewards');
 const habitRoutes = require('./routes/habitRoutes');
 
+const currentUser = require('./middleware/currentUser');
+const accountRoutes = require('./routes/accountRoutes');
+const proRoutes = require('./routes/proRoutes');
+const Habit = require('./models/Habit');
+
 const app = express();
 const port = process.env.PORT || 5000;
 
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:3000' }));
 app.use(express.json());
-
-app.use('/api/habits', habitRoutes);
 
 app.get('/health', (req, res) => {
   const connected = mongoose.connection.readyState === 1;
@@ -21,6 +24,11 @@ app.get('/health', (req, res) => {
     database: connected ? 'connected' : 'unavailable',
   });
 });
+
+app.use('/api', currentUser);
+app.use('/api/account', accountRoutes);
+app.use('/api/habits', habitRoutes);
+app.use('/api', proRoutes);
 
 async function start() {
   if (!process.env.MONGODB_URI) {
@@ -30,6 +38,7 @@ async function start() {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log('Connected to MongoDB');
 
+  await Habit.init();
   await recoverRewards();
 
   app.listen(port, '127.0.0.1', (error) => {
