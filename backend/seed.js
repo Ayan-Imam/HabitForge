@@ -46,7 +46,7 @@ function generateHabits(today, userId, habitCount) {
     }
   }
   return templates.map(([title, icon, color], i) => ({
-    userId, title, icon, color,
+    userId, title, icon, color, frequency: 'daily', rewardPending: false,
     updatedAt: today,
     createdAt: start,
     completionHistory: histories[i],
@@ -69,8 +69,9 @@ async function seedAccount({ key, _id: userId, username, email, isPremium, habit
     });
   }
   for (const record of records) {
-    const key = { userId, title: record.title };
-    await Habit.updateOne(key, { $setOnInsert: record }, { upsert: true, timestamps: false });
+    // Replace only the matching fixture, retaining its MongoDB ID and dashboard links.
+    const match = { userId, title: record.title, icon: record.icon };
+    await Habit.replaceOne(match, record, { upsert: true, timestamps: false });
   }
   console.log('Demo history ready for', userId);
 }
