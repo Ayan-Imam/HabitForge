@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Check, LockKeyhole } from 'lucide-react';
 
 function Medal({ days, earned, index }) {
@@ -21,11 +22,20 @@ export default function StreakBadges({ badges, habits }) {
     return !best || habit.streak > best.streak ? habit : best;
   }, null);
   const current = leader?.streak || 0;
-  const milestones = [...earned, next, next + interval, next + 2 * interval];
+  const [expanded, setExpanded] = useState(false);
+  const recent = expanded ? earned : earned.slice(-2);
+  const milestones = [...recent, next, next + interval, next + 2 * interval];
   return (
     <section className="panel streak-badges">
       <div className="badge-details">
-        <h2>Streak badges</h2>
+        <div className="panel-heading">
+          <h2>Streak badges</h2>
+          {earned.length > 2 && (
+            <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+              {expanded ? 'Show fewer' : 'View all ' + earned.length + ' earned'}
+            </button>
+          )}
+        </div>
         <p>Earn a badge every {interval} consecutive days on one daily habit.</p>
         <div className="badge-goal">
           <strong>{leader?.title || 'Next badge'}</strong>
