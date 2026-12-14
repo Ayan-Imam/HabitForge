@@ -21,7 +21,7 @@ main:has(.home) { padding-top: 0; }
   line-height: 1.04;
   margin: 27px 0 33px -.045em;
 }
-.hero em { color: var(--ember); font-weight: 400; letter-spacing: -.07em; }
+.hero em { color: var(--ember); font-weight: 400; letter-spacing: -.048em; }
 .intro {
   color: var(--muted);
   font-size: clamp(16px, 1.27vw, 18px);
@@ -82,7 +82,7 @@ main:has(.home) { padding-top: 0; }
     gap: 32px;
     padding: 42px 0 34px;
   }
-  .hero h1 { font-size: min(15vw, 86px); margin: 20px 0; }
+  .hero h1 { font-size: min(15.8vw, 86px); margin: 20px 0; }
   .hero-copy .eyebrow, .hero-actions { justify-content: center; }
   .hero-copy .eyebrow::before { display: none; }
   .intro { margin-inline: auto; text-wrap: balance; }

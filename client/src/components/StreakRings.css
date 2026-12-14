@@ -76,7 +76,7 @@
 .tag-2 { right: 0; top: 48%; }
 .tag-3 { left: 8%; bottom: 12%; }
 @container (max-width: 430px) {
-  .ring-tag { padding: 2.6cqw; border-radius: 3cqw; gap: 1.4cqw; font-size: 3.25cqw; }
+  .ring-tag { padding: 2.6cqw; min-height: 39px; border-radius: 3cqw; gap: 1.4cqw; font-size: 3.25cqw; }
   .ring-tag b { font-size: 3.5cqw; }
   .ring-tag svg { width: 4cqw; height: 4cqw; }
   .ring-result span { font-size: 2.6cqw; letter-spacing: .1em; }
