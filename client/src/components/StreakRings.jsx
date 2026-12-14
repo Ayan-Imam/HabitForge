@@ -4,8 +4,8 @@ import './StreakRings.css';
 
 function RingArt({ habits, done }) {
   const id = useId();
-  // Group very large lists across eight tracks so that the arcs remain legible.
-  const count = Math.min(habits.length, 8) || 4;
+  // Group very large lists across ten tracks so that the arcs remain legible.
+  const count = Math.min(habits.length, 10) || 4;
   const tracks = Array.from({ length: count }, () => ({ total: 0, complete: 0 }));
   habits.forEach((habit, index) => {
     const track = tracks[index % count];

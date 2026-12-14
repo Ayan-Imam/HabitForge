@@ -21,7 +21,7 @@
 }
 .ring-art { width: 100%; height: 100%; display: block; }
 .dial { color: var(--ink); opacity: .17; }
-.track { stroke: color-mix(in srgb, var(--ink) 10%, var(--page)); }
+.track { stroke: color-mix(in srgb, var(--fire) 18%, var(--page)); }
 .arc { filter: drop-shadow(0 0 7px #ff541b33); }
 .flare {
   width: 61%;
@@ -31,6 +31,7 @@
     #ff501951 29%, #ff551513 63%, transparent 98%);
   mix-blend-mode: screen;
 }
+.app:not(.dark) .flare { mix-blend-mode: normal; opacity: .74; }
 .ring-result {
   position: absolute;
   inset: 34% 34%;
@@ -69,6 +70,7 @@
 .ring-tag span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ring-tag b { color: var(--ember); font-size: 3.1cqw; font-weight: 700; }
 .ring-tag svg { width: 3.4cqw; height: 3.4cqw; stroke-width: 1.7; flex-shrink: 0; }
+.ring-tag[aria-pressed=false] { border-color: var(--ember); border-style: dashed; }
 .ring-tag:hover { border-color: var(--ember); }
 .ring-tag:hover svg, .ring-tag[aria-pressed=false] svg, .tag-0 svg { color: var(--ember); }
 .tag-0 { right: 9%; top: 8%; }
