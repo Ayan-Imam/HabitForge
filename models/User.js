@@ -1,4 +1,8 @@
+const { randomBytes, scrypt } = require('node:crypto');
+const { promisify } = require('node:util');
 const mongoose = require('mongoose');
+
+const deriveKey = promisify(scrypt);
 
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, trim: true, unique: true },
@@ -10,7 +14,16 @@ const userSchema = new mongoose.Schema({
     unique: true,
     match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
   },
+  password: { type: String, required: true, select: false },
   isPremium: { type: Boolean, default: false },
 }, { timestamps: true });
+
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
+
+  const salt = randomBytes(16).toString('hex');
+  const hash = await deriveKey(this.password, salt, 64);
+  this.password = `scrypt:${salt}:${hash.toString('hex')}`;
+});
 
 module.exports = mongoose.model('User', userSchema);
