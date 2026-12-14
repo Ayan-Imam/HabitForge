@@ -7,7 +7,8 @@ const User = require('../models/User');
 const Habit = require('../models/Habit');
 const { CHECK_IN_XP, calculateLevel, calculateStreak } = require('../utils/gamification');
 
-const userId = '000000000000000000000004';
+const demoAccounts = require('../utils/demoAccounts');
+
 const habits = [
   ['Morning run', 'footprints', '#ff8341'],
   ['Read 20 pages', 'book', '#6557ed'],
@@ -19,7 +20,7 @@ const habits = [
   ['Play guitar', 'music', '#e1a31d'],
 ];
 
-function generateHabits(today) {
+function generateHabits(today, userId) {
   // A repeatable sample keeps re-runs consistent if seeding is interrupted.
   let state = 42;
   function random() {
@@ -46,17 +47,15 @@ function generateHabits(today) {
   }));
 }
 
-async function seed() {
-  await mongoose.connect(process.env.MONGODB_URI);
-  const email = 'demo@habitforge.example';
+async function seedAccount({ _id: userId, username, email, isPremium, habitCount }) {
   const account = await User.findById(userId);
   if (account && account.email !== email) throw new Error('Demo ID already in use');
 
-  const records = generateHabits(startOfDay(new Date()));
+  const records = generateHabits(startOfDay(new Date()), userId).slice(0, habitCount);
   const xp = records.reduce((sum, habit) => sum + habit.completionHistory.length * CHECK_IN_XP, 0);
   if (!account) {
     await User.create({
-      _id: userId, username: 'Demo User', email, password: randomUUID(),
+      _id: userId, username, isPremium, email, password: randomUUID(),
       xp, level: calculateLevel(xp),
     });
   }
@@ -65,6 +64,12 @@ async function seed() {
     await Habit.updateOne(key, { $setOnInsert: record }, { upsert: true, timestamps: false });
   }
   console.log('Demo history ready for', userId);
+}
+
+async function seed() {
+  if (process.env.NODE_ENV === 'production') throw new Error('Local demo only');
+  await mongoose.connect(process.env.MONGODB_URI);
+  for (const account of demoAccounts) await seedAccount(account);
 }
 
 seed().catch(error => {
