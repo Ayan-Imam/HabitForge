@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Line } from 'react-chartjs-2';
 import { CalendarCheck, ChartNoAxesCombined, CircleCheckBig, Flame } from 'lucide-react';
 import { summarize } from './activity';
@@ -52,5 +53,76 @@ export function Summary({ days }) {
         );
       })}
     </div>
+  );
+}
+
+export function Consistency({ days, dark }) {
+  const [showAverage, setShowAverage] = useState(true);
+  const counts = days.map(day => day.count);
+  const average = counts.reduce((sum, count) => sum + count, 0) / days.length;
+  const accent = dark ? '#a096ff' : '#6455ed';
+  const surface = dark ? '#1e2130' : '#ffffff';
+  const ticks = {
+    color: dark ? '#adb3c7' : '#73798c',
+    font: { family: 'Manrope Variable, sans-serif', size: 12, weight: 500 },
+    padding: 9,
+  };
+  const data = {
+    labels: days.map(day => day.label),
+    datasets: [
+      {
+        label: 'Check-ins', data: counts, borderColor: accent, borderWidth: 3,
+        cubicInterpolationMode: 'monotone', fill: true, backgroundColor: areaFill(accent),
+        pointRadius: days.length > 30 ? 0 : 3, pointBackgroundColor: surface,
+        pointBorderWidth: 2, pointHoverRadius: 5, pointHoverBorderWidth: 3,
+      },
+      {
+        label: 'Average', data: counts.map(() => average), hidden: !showAverage,
+        borderColor: dark ? '#b2b7cb' : '#9da5bc', borderWidth: 1.5, borderDash: [5, 5],
+        pointRadius: 0, pointHoverRadius: 0,
+      },
+    ],
+  };
+  const options = {
+    maintainAspectRatio: false,
+    animation: false,
+    interaction: { mode: 'index', intersect: false },
+    scales: {
+      x: {
+        border: { display: false }, grid: { display: false },
+        ticks: { ...ticks, maxRotation: 0, maxTicksLimit: 10, autoSkipPadding: 20 },
+      },
+      y: {
+        beginAtZero: true, suggestedMax: 1, border: { display: false, dash: [4, 4] },
+        grid: { color: dark ? '#35394d' : '#e6e8f0', drawTicks: false },
+        ticks: { ...ticks, precision: 0, maxTicksLimit: 6 },
+      },
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        displayColors: false, padding: 12, cornerRadius: 8,
+        callbacks: {
+          label: item => item.dataset.label + ': ' + Number(item.parsed.y.toFixed(1)),
+        },
+      },
+    },
+  };
+
+  return (
+    <section className="panel consistency">
+      <div className="panel-heading">
+        <h2>Daily consistency</h2>
+        <div className="legend">
+          <span>Check-ins</span>
+          <button aria-pressed={showAverage} onClick={() => setShowAverage(!showAverage)}>Average</button>
+        </div>
+      </div>
+      <div className="plot">
+        <Line data={data} options={options} aria-label={'Daily check-ins for the last ' + days.length + ' days'}>
+          {days.map(day => day.label + ': ' + day.count).join(', ')}
+        </Line>
+      </div>
+    </section>
   );
 }
