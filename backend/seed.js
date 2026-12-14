@@ -1,7 +1,7 @@
 const path = require('node:path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 
-const { randomUUID } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
 const mongoose = require('mongoose');
 const { eachDayOfInterval, subDays, startOfDay } = require('date-fns');
 const User = require('../models/User');
@@ -71,7 +71,10 @@ async function seedAccount({ key, _id: userId, username, email, isPremium, habit
   for (const record of records) {
     // Replace only the matching fixture, retaining its MongoDB ID and dashboard links.
     const match = { userId, title: record.title, icon: record.icon };
-    await Habit.replaceOne(match, record, { upsert: true, timestamps: false });
+    const previous = await Habit.findOne(match).select('_id');
+    // Give new samples a stable ID so simultaneous first runs cannot insert duplicates.
+    const id = previous?._id ?? createHash('sha256').update(userId + record.title).digest('hex').slice(0, 24);
+    await Habit.replaceOne({ ...match, _id: id }, record, { upsert: true, timestamps: false });
   }
   console.log('Demo history ready for', userId);
 }
