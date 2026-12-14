@@ -148,3 +148,49 @@ option { background: var(--surface); }
 .habit-list i { width: 12px; height: 12px; border-radius: 4px; }
 .habit-list strong { color: var(--ink); overflow-wrap: anywhere; }
 [role=alert] button, nav button:hover { color: var(--purple); }
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.metric { padding: 18px 21px; }
+.metric h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 680;
+  color: var(--muted);
+  letter-spacing: -0.15px;
+}
+.metric h2 span {
+  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.metric-value { display: flex; align-items: baseline; gap: 6px; margin-top: 10px; }
+.metric strong { font-size: 34px; font-weight: 800; letter-spacing: -1.4px; }
+.metric small { color: var(--muted); font-weight: 600; font-size: 14px; }
+.spark { margin-left: auto; align-self: center; width: 42%; height: 40px; min-width: 0; }
+.plot { height: 226px; margin: 15px -6px -7px; }
+.legend, .scale {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.legend { gap: 19px; }
+.legend span, .legend button { display: flex; align-items: center; gap: 7px; }
+.legend span::before {
+  content: '';
+  background: var(--purple);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.legend button::before { content: ''; width: 18px; border-top: 2px dashed #99a0b8; }
+.legend button[aria-pressed=false] { text-decoration: line-through; }
+.legend button:hover { color: var(--purple); }
