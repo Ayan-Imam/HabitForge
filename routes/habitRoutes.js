@@ -61,4 +61,15 @@ router.get('/:id', async (req, res) => {
   sendHabit(res, await Habit.findById(req.params.id));
 });
 
+router.route('/:id').put(validateFields, updateHabit).patch(validateFields, updateHabit);
+
+async function updateHabit(req, res) {
+  const habit = await Habit.findByIdAndUpdate(
+    req.params.id,
+    { $set: res.locals.changes },
+    { returnDocument: 'after', runValidators: true },
+  );
+  sendHabit(res, habit);
+}
+
 module.exports = router;
