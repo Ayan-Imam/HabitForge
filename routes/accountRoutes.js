@@ -2,12 +2,14 @@ const express = require('express');
 const User = require('../models/User');
 const demoAccounts = require('../utils/demoAccounts');
 const { FREE_LIMIT } = require('../utils/habitLimit');
+const { streakBadges } = require('../utils/gamification');
 
 const router = express.Router();
 
 router.get('/', (req, res) => {
   const accounts = req.demoAccount ? demoAccounts.map(({ key, username }) => ({ key, username })) : [];
-  res.json({ ...req.user.toJSON(), accounts, freeLimit: FREE_LIMIT });
+  const badges = streakBadges(req.user.highestStreakBadge);
+  res.json({ ...req.user.toJSON(), accounts, freeLimit: FREE_LIMIT, badges });
 });
 
 router.put('/plan', async (req, res) => {
