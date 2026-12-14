@@ -112,10 +112,16 @@ router.post('/:id/check-in', async (req, res) => {
     { $push: { completionHistory: now }, $set: { streak, rewardPending: true } },
     { returnDocument: 'after' },
   );
-  if (!habit && await Habit.exists({ _id: req.params.id })) {
-    return res.status(409).json({ error: 'Already checked in today' });
+  if (!habit) {
+    const latest = await Habit.findById(req.params.id);
+    if (!latest) return sendHabit(res, null);
+    await settleReward(latest);
+    const duplicate = latest.completionHistory.some(date => date >= today && date < dayRange.$lt);
+    const error = duplicate ? 'Already checked in today' : 'Habit changed. Retry check-in.';
+    return res.status(409).json({ error });
   }
-  if (habit) await settleReward(habit);
+
+  await settleReward(habit);
   sendHabit(res, habit);
 });
 
