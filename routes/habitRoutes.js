@@ -87,6 +87,13 @@ router.delete('/:id', async (req, res) => {
 });
 
 router.post('/:id/check-in', async (req, res) => {
+  const current = await Habit.findById(req.params.id);
+  if (!current) return sendHabit(res, null);
+  if (!await User.exists({ _id: current.userId })) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+  await settleReward(current);
+
   const now = new Date();
   const today = startOfDay(now);
   const dayRange = { $gte: today, $lt: addDays(today, 1) };
