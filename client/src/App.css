@@ -1,38 +1,150 @@
-.App {
-  text-align: center;
+.bar, main {
+  width: min(1120px, 91%);
+  margin: auto;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+.bar, .brand, nav, nav button, .identity, .toolbar, .filters, .panel-heading, .legend {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
+}
+
+.bar { height: 74px; }
+.brand {
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: -1px;
+  gap: 10px;
+}
+
+.brand span, .theme, .identity span, .metric h2 span {
+  display: grid;
+  place-items: center;
+}
+
+.brand span {
+  background: linear-gradient(140deg, #8574ff, #5042db);
+  box-shadow: 0 3px 6px #5849d12b;
+  border-radius: 11px;
+  width: 36px;
+  height: 36px;
   color: white;
 }
 
-.App-link {
-  color: #61dafb;
+nav {
+  gap: 30px;
+  height: 100%;
+  margin-left: 64px;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+nav button {
+  height: 100%;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 3px 3px 0;
+  border-bottom: 3px solid transparent;
 }
+
+nav button[aria-pressed=true] {
+  color: var(--purple);
+  border-color: currentColor;
+}
+
+.theme {
+  margin-left: auto;
+  color: var(--muted);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+.theme:hover, .habit-list button:hover { background: var(--page); }
+.identity {
+  border-left: 1px solid var(--line);
+  gap: 10px;
+  padding-left: 22px;
+  margin-left: 15px;
+  font-weight: 700;
+}
+
+.identity span {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  color: var(--purple);
+  background: var(--tint);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+main {
+  padding: 32px 0 42px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.toolbar, .panel-heading { justify-content: space-between; }
+h1 {
+  font-size: 32px;
+  letter-spacing: -1.3px;
+  font-weight: 800;
+}
+
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.55px;
+  font-weight: 780;
+}
+
+.panel, .filter {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 4px #25295504, 0 1px 2px #25295503;
+}
+
+.panel { border-radius: 17px; padding: 22px 26px; }
+.filters { gap: 12px; }
+.filter {
+  border-radius: 10px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+}
+
+.filter:hover { border-color: var(--purple); }
+.filter svg { position: absolute; pointer-events: none; }
+.filter svg:first-child { left: 13px; }
+.filter svg:last-child { right: 11px; }
+select {
+  appearance: none;
+  color: var(--ink);
+  border-radius: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  height: 40px;
+  padding: 0 34px 0 39px;
+  field-sizing: content;
+}
+option { background: var(--surface); }
+
+.habit-list button {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) 130px 130px 20px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+  padding: 19px 8px;
+  color: var(--muted);
+}
+.habit-list button + button { border-top: 1px solid var(--line); }
+.habit-list i { width: 12px; height: 12px; border-radius: 4px; }
+.habit-list strong { color: var(--ink); overflow-wrap: anywhere; }
+[role=alert] button, nav button:hover { color: var(--purple); }
