@@ -11,7 +11,7 @@ module.exports = async function currentUser(req, res, next) {
     return res.status(401).json({ error: 'Sign in to continue.' });
   }
   const { _id, email } = account;
-  req.user = await User.findOne({ _id, email }).select('username isPremium highestStreakBadge');
+  req.user = await User.findOne({ _id, email }).select('username isPremium highestStreakBadge xp level');
   if (!req.user) return res.status(401).json({ error: 'Demo unavailable. Run npm run seed:demo.' });
   req.demoAccount = account.key;
   next();
