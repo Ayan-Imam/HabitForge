@@ -24,3 +24,10 @@ test('a streak grows across midnight and stays active through the next day', () 
   assert.equal(calculateStreak([lastYear, newYear], newYear), 2);
   assert.equal(calculateStreak([lastYear, newYear, newYear], newYear), 2);
 });
+
+test('missing a day resets to zero and the next check-in starts at one', () => {
+  const history = [new Date(2026, 2, 7), new Date(2026, 2, 8)];
+  const today = new Date(2026, 2, 10);
+  assert.equal(calculateStreak(history, today), 0);
+  assert.equal(calculateStreak([...history, today], today), 1);
+});
