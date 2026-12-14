@@ -1,0 +1,31 @@
+body:has(dialog[open]) { overflow: hidden; }
+.habit-dialog {
+  width: min(450px, 94%);
+  max-width: 94%;
+  max-height: 92dvh;
+  border-radius: 24px;
+  padding: 0;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 80px #0003;
+  overscroll-behavior: contain;
+}
+.habit-dialog::backdrop { background: #050406aa; backdrop-filter: blur(6px); }
+.habit-dialog > div { padding: clamp(18px, 5vw, 28px); }
+.habit-dialog h2 { font-size: 23px; overflow-wrap: anywhere; }
+.habit-dialog .panel-heading { flex-wrap: nowrap; gap: 12px; }
+.dismiss {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--line);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+.dismiss:hover { color: var(--ember); }
+@media (prefers-reduced-motion: no-preference) {
+  .habit-dialog[open] { animation: arrive .24s ease-out; }
+  @keyframes arrive { from { opacity: .4; transform: translateY(12px); } }
+}
