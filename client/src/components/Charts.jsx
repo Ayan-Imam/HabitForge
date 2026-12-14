@@ -26,7 +26,7 @@ const miniOptions = {
   maintainAspectRatio: false,
   animation: false,
   events: [],
-  scales: { x: { display: false }, y: { display: false, grace: '10%' } },
+  scales: { x: { display: false }, y: { display: false, grace: '8%', ticks: { maxTicksLimit: 5 } } },
   plugins: { tooltip: { enabled: false }, legend: { display: false } },
 };
 
@@ -38,7 +38,7 @@ export function Summary({ days }) {
         const data = {
           labels: days.map(day => day.label),
           datasets: [{
-            data: trend, borderColor: color, backgroundColor: areaFill(color), fill: true,
+            data: trend, borderColor: color, backgroundColor: areaFill(color), fill: 'start',
             tension: 0.35, borderWidth: 2, pointRadius: 0, cubicInterpolationMode: 'monotone',
           }],
         };
