@@ -1,36 +1,39 @@
 import { useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { useResource } from './api';
 import Dashboard from './components/Dashboard';
 import Header from './components/Header';
 import ProtectedRoute from './components/ProtectedRoute';
 import ExportPage from './pages/ExportPage';
 import HabitsPage from './pages/HabitsPage';
+import HomePage from './pages/HomePage';
 import UpgradePage from './pages/UpgradePage';
 import './App.css';
 import './plans.css';
 
 function Workspace({ account, switchAccount, dark, toggleTheme }) {
   const { data: user, error, refresh } = useResource(account, 'account');
-  if (error) return <main><p role="alert">{error.message} <button onClick={refresh}>Retry</button></p></main>;
-  if (!user) return <main role="status">Loading account…</main>;
+  const { pathname } = useLocation();
 
   return (
     <>
       <Header user={user} account={account} switchAccount={switchAccount}
         dark={dark} toggleTheme={toggleTheme} />
       <main>
-        <Routes>
-          <Route path="/habits" element={<HabitsPage user={user} account={account} refreshAccount={refresh} />} />
-          <Route path="/upgrade" element={<UpgradePage user={user} account={account} refresh={refresh} />} />
-          <Route path="/analytics" element={
-            <ProtectedRoute user={user}><Dashboard account={account} dark={dark} /></ProtectedRoute>
-          } />
-          <Route path="/export" element={
-            <ProtectedRoute user={user}><ExportPage account={account} refresh={refresh} /></ProtectedRoute>
-          } />
-          <Route path="*" element={<Navigate to={user.isPremium ? '/analytics' : '/habits'} replace />} />
-        </Routes>
+        {pathname === '/' ? <HomePage /> :
+          error ? <p role="alert">{error.message} <button onClick={refresh}>Retry</button></p> :
+          !user ? <p role="status">Loading account…</p> :
+          <Routes>
+            <Route path="/dashboard" element={<HabitsPage user={user} account={account} refreshAccount={refresh} />} />
+            <Route path="/upgrade" element={<UpgradePage user={user} account={account} refresh={refresh} />} />
+            <Route path="/analytics" element={
+              <ProtectedRoute user={user}><Dashboard account={account} dark={dark} /></ProtectedRoute>
+            } />
+            <Route path="/export" element={
+              <ProtectedRoute user={user}><ExportPage account={account} refresh={refresh} /></ProtectedRoute>
+            } />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>}
       </main>
     </>
   );

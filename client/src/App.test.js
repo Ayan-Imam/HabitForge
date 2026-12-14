@@ -21,6 +21,7 @@ afterEach(() => {
 });
 
 test('retries a failed account request and displays the empty habit list', async () => {
+  window.history.replaceState(null, '', '/dashboard');
   global.fetch.mockRejectedValueOnce(new Error('Offline'));
   render(<App />);
   fireEvent.click(await screen.findByText('Retry'));
@@ -44,6 +45,7 @@ test('Pro can open the export view directly', async () => {
 
 test('a new session loads the Pro demo with the 90-day range selected', async () => {
   sessionStorage.removeItem('demoAccount');
+  window.history.replaceState(null, '', '/analytics');
   const originalObserver = window.ResizeObserver;
   window.ResizeObserver = class {
     observe() {}
