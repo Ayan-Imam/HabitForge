@@ -4,11 +4,15 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 
+const habitRoutes = require('./routes/habitRoutes');
+
 const app = express();
 const port = process.env.PORT || 5000;
 
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:3000' }));
 app.use(express.json());
+
+app.use('/api/habits', habitRoutes);
 
 app.get('/health', (req, res) => {
   const connected = mongoose.connection.readyState === 1;
