@@ -128,8 +128,8 @@ router.post('/:id/check-in', async (req, res) => {
     return res.status(409).json({ error });
   }
 
-  await settleReward(habit);
-  sendHabit(res, habit);
+  const unlockedBadge = await settleReward(habit);
+  res.json({ ...trackingDetails(habit), unlockedBadge });
 });
 
 router.use((error, req, res, next) => {

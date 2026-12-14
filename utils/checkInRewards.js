@@ -22,20 +22,23 @@ async function creditUser(habit, count) {
         $max: { highestStreakBadge: milestone },
       },
     );
-    if (result.matchedCount) return;
+    if (result.matchedCount) {
+      return milestone > (user.highestStreakBadge ?? 0) ? milestone : null;
+    }
   }
 }
 
 async function settleReward(habit) {
   if (!habit.rewardPending) return;
   const count = habit.completionHistory.length;
-  await creditUser(habit, count);
+  const unlockedBadge = await creditUser(habit, count);
 
   // A delayed retry may only clear its own completion.
   await Habit.updateOne(
     { _id: habit._id, rewardPending: true, completionHistory: { $size: count } },
     { $set: { rewardPending: false } },
   );
+  return unlockedBadge;
 }
 
 async function recoverRewards() {
