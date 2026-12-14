@@ -38,4 +38,13 @@ function validateFields(req, res, next) {
   next();
 }
 
+router.post('/', validateOwner, validateFields, async (req, res) => {
+  const { userId, changes } = res.locals;
+  if (!await User.exists({ _id: userId })) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+  const habit = await Habit.create({ userId, ...changes });
+  res.status(201).json(habit);
+});
+
 module.exports = router;
