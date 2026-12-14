@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HabitForge | Horus and Anubis</title>
+  <style>
+    @font-face {
+      font-family: Manrope;
+      src: url("../../client/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2");
+      font-weight: 200 800;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #101012; color: #f6f4f2; font-family: Manrope, system-ui, sans-serif; }
+    main { margin: auto; width: min(94%, 980px); padding: clamp(24px, 6vh, 65px) 0; }
+    h1 { margin: 0 0 24px; font: 500 12px/1.4 monospace; text-transform: uppercase; letter-spacing: .18em; color: #aaa8ad; }
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 2.2vw, 22px); }
+    article { overflow: hidden; border: 1px solid #323235; border-radius: 18px; text-align: center; }
+    h2 { margin: 25px 0 0; font-size: clamp(17px, 3vw, 24px); font-weight: 650; letter-spacing: -.04em; }
+    span { color: #ff6737; font: 500 .66em monospace; letter-spacing: .06em; vertical-align: middle; margin-right: .7em; }
+    .symbol { width: min(69%, 265px); height: auto; display: block; margin: clamp(20px, 4vw, 42px) auto; }
+    .brand { display: flex; align-items: center; justify-content: center; gap: 10px; height: 86px;
+      border-top: 1px solid #2e2e32; font-weight: 750; font-size: 23px; letter-spacing: -.055em; }
+    .brand img { width: 48px; }
+    .light { background: #faf7f2; color: #1b1818; }
+    .small { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 20px 0; }
+    @media (max-width: 485px) {
+      .brand { font-size: 16px; gap: 5px; height: 68px; }
+      .brand img { width: 34px; }
+      .small { gap: 16px; }
+    }
+    @media (max-width: 330px) { .brand { flex-direction: column; height: 90px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>HabitForge &nbsp; / &nbsp; Logo options</h1>
+    <div class="choices">
+      <article>
+        <h2><span>A</span>Horus</h2>
+        <img class="symbol" src="horus.png" alt="Winged orange falcon beneath a sun disc">
+        <div class="brand"><img src="horus.png" alt="">HabitForge</div>
+        <div class="brand light"><img src="horus.png" alt="">HabitForge</div>
+        <div class="small" aria-label="Small sizes">
+          <img src="horus.png" width="32" alt="32 pixels">
+          <img src="horus.png" width="24" alt="24 pixels">
+          <img src="horus.png" width="16" alt="16 pixels">
+        </div>
+      </article>
+      <article>
+        <h2><span>B</span>Anubis</h2>
+        <img class="symbol" src="anubis.png" alt="Charcoal jackal with an amber sun and copper headdress">
+        <div class="brand"><img src="anubis.png" alt="">HabitForge</div>
+        <div class="brand light"><img src="anubis.png" alt="">HabitForge</div>
+        <div class="small" aria-label="Small sizes">
+          <img src="anubis.png" width="32" alt="32 pixels">
+          <img src="anubis.png" width="24" alt="24 pixels">
+          <img src="anubis.png" width="16" alt="16 pixels">
+        </div>
+      </article>
+    </div>
+  </main>
+</body>
+</html>
