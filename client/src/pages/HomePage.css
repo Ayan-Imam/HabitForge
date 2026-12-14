@@ -1,0 +1,101 @@
+main:has(.home) { padding-top: 0; }
+.app:has(.home) { overflow-x: clip; }
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 3%;
+  padding-block: clamp(54px, 6vw, 100px);
+}
+.hero-copy { position: relative; z-index: 1; }
+.hero-copy .eyebrow {
+  color: var(--ember);
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  font-weight: 600;
+}
+.hero-copy .eyebrow::before { content: ''; width: 30px; height: 1px; background: currentColor; }
+.hero h1 {
+  font-size: min(7.35vw, 105px);
+  line-height: 1.04;
+  margin: 27px 0 33px -.045em;
+}
+.hero em { color: var(--ember); font-weight: 400; letter-spacing: -.07em; }
+.intro {
+  color: var(--muted);
+  font-size: clamp(16px, 1.27vw, 18px);
+  max-width: 27em;
+  line-height: 1.7;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+.hero-actions, .hero-actions a { display: flex; align-items: center; }
+.hero-actions { gap: clamp(18px, 2.5vw, 38px); margin-top: 36px; }
+.hero-actions .primary { padding: 17px 25px; font-size: 15px; gap: 20px; }
+.hero-actions a + a { font-weight: 650; gap: 10px; padding-block: 12px; }
+.hero-actions a + a svg { color: var(--muted); }
+.hero-actions a + a:hover { color: var(--ember); }
+#how-it-works .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  color: var(--muted);
+}
+#how-it-works .eyebrow::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 40px 0 20px;
+}
+.steps article { padding-inline: 12%; }
+.steps article:first-child { padding-left: 0; }
+.steps article:last-child { padding-right: 0; }
+.steps article + article { border-left: 1px solid var(--line); }
+.steps svg { color: var(--ember); width: 29px; height: 29px; stroke-width: 1.6; }
+.steps h3 { font-size: 21px; font-weight: 650; margin-top: 14px; letter-spacing: -.035em; }
+.steps p { margin-top: 9px; max-width: 330px; color: var(--muted); line-height: 1.7; font-size: 15px; }
+@media (min-width: 901px) and (max-width: 1140px) {
+  .bar, main { width: 91%; }
+  .hero h1 { font-size: 7.6vw; }
+  .steps article { padding-inline: 8%; }
+}
+@media (max-width: 900px) {
+  .hero { gap: 1%; padding: 50px 10px; }
+  .hero h1 { font-size: 8vw; }
+  .intro { font-size: 15px; }
+  .hero-actions .primary { padding: 14px 18px; gap: 10px; font-size: 14px; }
+  .hero-actions a + a { font-size: 13px; gap: 6px; }
+  .steps article { padding-inline: 8%; }
+  .steps p { font-size: 14px; }
+}
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 32px;
+    padding: 42px 0 34px;
+  }
+  .hero h1 { font-size: min(15vw, 86px); margin: 20px 0; }
+  .hero-copy .eyebrow, .hero-actions { justify-content: center; }
+  .hero-copy .eyebrow::before { display: none; }
+  .intro { margin-inline: auto; text-wrap: balance; }
+  .hero-actions { margin-top: 24px; gap: 20px; flex-wrap: wrap; }
+  .hero .rings { max-width: 460px; }
+  .steps { grid-template-columns: 1fr; gap: 30px; margin: 30px 0 10px; }
+  .steps article { padding: 0; display: grid; grid-template-columns: 42px 1fr; }
+  .steps article + article { border: none; }
+  .steps h3 { margin: 0; font-size: 19px; }
+  .steps p { grid-column: 2; max-width: none; margin-top: 5px; }
+  .steps svg { width: 24px; height: 24px; }
+}
+@media (max-width: 370px) {
+  .hero-actions { gap: 10px; }
+  .hero-actions .primary { font-size: 13px; padding: 13px; }
+}
