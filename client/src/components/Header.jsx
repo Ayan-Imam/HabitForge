@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router';
 import {
   ChartNoAxesColumn, ChevronDown, Crown, Download, Flame, ListChecks, LockKeyhole, Moon, Sun,
 } from 'lucide-react';

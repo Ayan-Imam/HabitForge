@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router';
 import { useResource } from '../api';
 import { CalendarDays, ChevronDown, Layers } from 'lucide-react';
 import { dailyActivity } from './activity';

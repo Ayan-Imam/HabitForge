@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router';
 
 export default function ProtectedRoute({ user, children }) {
   const { pathname } = useLocation();

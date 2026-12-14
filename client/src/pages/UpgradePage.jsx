@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChartNoAxesCombined, Crown, Download, Infinity as Unlimited } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { request } from '../api';
 
 export default function UpgradePage({ user, account, refresh }) {
