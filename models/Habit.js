@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-
 const { calculateStreak } = require('../utils/gamification');
 
 const habitSchema = new mongoose.Schema({
@@ -9,12 +8,14 @@ const habitSchema = new mongoose.Schema({
   color: { type: String, trim: true, required: true, default: '#16a34a' },
   icon: { type: String, trim: true, required: true, default: 'check' },
   streak: { type: Number, default: 0, min: 0 },
+  rewardPending: { type: Boolean, default: false },
   completionHistory: { type: [Date], default: [] },
 }, { timestamps: true });
 
 // A missed period expires the displayed streak even before the next write.
 habitSchema.set('toJSON', {
   transform(document, result) {
+    delete result.rewardPending;
     result.streak = calculateStreak(result.completionHistory, new Date(), result.frequency);
     return result;
   },
