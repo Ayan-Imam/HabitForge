@@ -52,4 +52,13 @@ router.get('/', validateOwner, async (req, res) => {
   res.json(habits);
 });
 
+function sendHabit(res, habit) {
+  if (!habit) return res.status(404).json({ error: 'Habit not found' });
+  res.json(habit);
+}
+
+router.get('/:id', async (req, res) => {
+  sendHabit(res, await Habit.findById(req.params.id));
+});
+
 module.exports = router;
