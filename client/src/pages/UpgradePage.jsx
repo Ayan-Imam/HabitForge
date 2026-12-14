@@ -16,7 +16,7 @@ export default function UpgradePage({ user, account, refresh }) {
     try {
       await request(account, 'account/plan', { method: 'PUT', body: { isPremium: !pro } });
       refresh();
-      navigate(pro ? '/habits' : fromExport ? '/export' : '/analytics', { replace: true });
+      navigate(pro ? '/dashboard' : fromExport ? '/export' : '/analytics', { replace: true });
     } catch (failure) {
       setError(failure.message);
       setBusy(false);
