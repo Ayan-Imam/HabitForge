@@ -17,6 +17,8 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true, select: false },
   xp: { type: Number, default: 0, min: 0 },
   level: { type: Number, default: 0, min: 0 },
+  // All earlier multiples of the interval are earned too.
+  highestStreakBadge: { type: Number, min: 0, default: 0 },
   // Last credited history length per habit, for retries on standalone MongoDB.
   rewardedCounts: { type: Map, of: Number, select: false },
   isPremium: { type: Boolean, default: false },
