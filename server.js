@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 
+const { recoverRewards } = require('./utils/checkInRewards');
 const habitRoutes = require('./routes/habitRoutes');
 
 const app = express();
@@ -28,6 +29,8 @@ async function start() {
 
   await mongoose.connect(process.env.MONGODB_URI);
   console.log('Connected to MongoDB');
+
+  await recoverRewards();
 
   app.listen(port, '127.0.0.1', (error) => {
     if (error) {

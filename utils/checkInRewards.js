@@ -33,4 +33,10 @@ async function settleReward(habit) {
   );
 }
 
-module.exports = { settleReward };
+async function recoverRewards() {
+  for await (const habit of Habit.find({ rewardPending: true })) {
+    await settleReward(habit);
+  }
+}
+
+module.exports = { settleReward, recoverRewards };
