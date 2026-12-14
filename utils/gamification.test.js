@@ -51,3 +51,13 @@ test('each additional fifty days earns another badge', () => {
   assert.deepEqual(streakBadges(highestBadge(151)).earned, [50, 100, 150]);
   assert.equal(streakBadges(highestBadge(500)).next, 550);
 });
+
+function consecutiveDays(length) {
+  return Array.from({ length }, (_, index) => addDays(new Date(2025, 1, 1), index));
+}
+
+test('previous runs survive gaps but repeated days count only once', () => {
+  const dates = consecutiveDays(99);
+  const history = [...dates, dates.at(-1), addDays(dates.at(-1), 2)];
+  assert.equal(historicalBadge([{ frequency: 'daily', completionHistory: history }]), 50);
+});
