@@ -37,3 +37,9 @@ Rerun `npm run seed:demo` to move the sample window to today. This replaces the 
 3. On check-in, the API includes the new timestamp in that calculation and saves the resulting streak together with the completion. The [habit model](models/Habit.js) recalculates the displayed value on read, so a missed day takes effect even before another check-in.
 
 For example, checking in on Monday and Tuesday gives a streak of two. It stays at two through Wednesday. If Wednesday passes without a check-in, Thursday starts at zero. Checking in on Thursday starts a new streak of one.
+
+### Weekly habits and XP
+
+Weekly habits use the same algorithm with Monday–Sunday periods. Multiple check-ins in one week count as one week toward the streak. A fully missed week breaks the run.
+
+The [check-in route](routes/habitRoutes.js) accepts at most one completion per habit per calendar day, including for weekly habits. Each accepted completion adds 10 XP. The level is `Math.floor(Math.sqrt(xp) * 0.1)`. A duplicate check-in returns HTTP 409. [Reward processing](utils/checkInRewards.js) records the last credited history length for each habit so retries can finish interrupted updates without crediting the same completion twice.
