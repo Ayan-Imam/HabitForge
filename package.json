@@ -4,6 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
+    "seed:demo": "node scripts/seedDemo.js",
     "start": "node server.js",
     "test": "node --test utils/gamification.test.js"
   },
