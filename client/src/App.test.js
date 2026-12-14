@@ -3,16 +3,24 @@ import App from './App';
 
 jest.mock('react-chartjs-2', () => ({ Line: () => null }));
 
-test('retries a failed history request and displays the empty account state', async () => {
-  const original = global.fetch;
-  global.fetch = jest.fn()
-    .mockRejectedValueOnce(new Error('Offline'))
-    .mockResolvedValue({ ok: true, json: async () => [] });
-  try {
-    render(<App />);
-    fireEvent.click(await screen.findByText('Retry'));
-    expect(await screen.findByText(/No habits yet/)).toBeInTheDocument();
-  } finally {
-    global.fetch = original;
-  }
+const originalFetch = global.fetch;
+const account = { username: 'Alex Morgan', accounts: [], freeLimit: 3, isPremium: false };
+
+beforeEach(() => {
+  global.fetch = jest.fn(async url => ({
+    ok: true,
+    json: async () => url.endsWith('/account') ? account : [],
+  }));
+});
+
+afterEach(() => {
+  global.fetch = originalFetch;
+  window.history.replaceState(null, '', '/');
+});
+
+test('retries a failed account request and displays the empty habit list', async () => {
+  global.fetch.mockRejectedValueOnce(new Error('Offline'));
+  render(<App />);
+  fireEvent.click(await screen.findByText('Retry'));
+  expect(await screen.findByText(/No habits yet/)).toBeInTheDocument();
 });
