@@ -66,3 +66,17 @@ test('a new session loads the Pro demo with the 90-day range selected', async ()
     window.ResizeObserver = originalObserver;
   }
 });
+
+test('homepage rings are an isolated preview and never submit sample check-ins', async () => {
+  render(<App />);
+  const sample = await screen.findByRole('button', { name: /Try Read, 24 day/ });
+  fireEvent.click(sample);
+  expect(screen.getByText('3 / 4 done')).toBeInTheDocument();
+  expect(sample).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(sample);
+  expect(screen.getByText('4 / 4 done')).toBeInTheDocument();
+  expect(global.fetch.mock.calls.every(([url]) => url.endsWith('/account'))).toBe(true);
+  fireEvent.click(screen.getByRole('link', { name: 'Open dashboard' }));
+  expect(await screen.findByText(/No habits yet/)).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/dashboard');
+});
