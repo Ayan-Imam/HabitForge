@@ -211,6 +211,19 @@ option { background: var(--surface); }
   font-weight: 600;
   align-items: center;
 }
+.calendar::before, .weekday {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.calendar::before {
+  content: '';
+  grid-column: 1;
+  grid-row: 1 / -1;
+  align-self: stretch;
+  background: var(--surface);
+}
+.weekday { z-index: 2; }
 .month { align-self: start; }
 .cell { aspect-ratio: 1; }
 .cell:hover { outline: 2px solid var(--ink); }

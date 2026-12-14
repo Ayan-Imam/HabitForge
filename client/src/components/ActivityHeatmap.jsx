@@ -13,7 +13,12 @@ export default function ActivityHeatmap({ days }) {
   const total = days.reduce((sum, day) => sum + day.count, 0);
 
   useEffect(() => {
-    scroll.current.scrollLeft = scroll.current.scrollWidth;
+    const element = scroll.current;
+    const showLatest = () => { element.scrollLeft = element.scrollWidth; };
+    showLatest();
+    const observer = new ResizeObserver(showLatest);
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -29,7 +34,7 @@ export default function ActivityHeatmap({ days }) {
       <div className="heat-scroll" ref={scroll}>
         <div className="calendar" style={{ '--weeks': columns }}>
           {['Mon', 'Wed', 'Fri', 'Sun'].map((day, i) => (
-            <span key={day} style={{ gridColumn: 1, gridRow: 2 + i * 2 }}>{day}</span>
+            <span className="weekday" key={day} style={{ gridColumn: 1, gridRow: 2 + i * 2 }}>{day}</span>
           ))}
           {days.map(({ date, count }, i) => {
             const column = 2 + Math.floor((offset + i) / 7);
