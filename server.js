@@ -4,7 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 
-const { recoverRewards } = require('./utils/checkInRewards');
+const { recoverRewards, backfillBadges } = require('./utils/checkInRewards');
 const habitRoutes = require('./routes/habitRoutes');
 
 const currentUser = require('./middleware/currentUser');
@@ -39,6 +39,7 @@ async function start() {
   console.log('Connected to MongoDB');
 
   await Habit.init();
+  await backfillBadges();
   await recoverRewards();
 
   app.listen(port, '127.0.0.1', (error) => {

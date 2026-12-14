@@ -1,6 +1,6 @@
 const Habit = require('../models/Habit');
 const User = require('../models/User');
-const { awardCheckIn, highestBadge } = require('../utils/gamification');
+const { awardCheckIn, highestBadge, historicalBadge } = require('../utils/gamification');
 
 async function creditUser(habit, count) {
   const { userId, id: habitId } = habit;
@@ -47,4 +47,14 @@ async function recoverRewards() {
   }
 }
 
-module.exports = { settleReward, recoverRewards };
+async function backfillBadges() {
+  // Only accounts created before this field existed need their complete history scanned.
+  const accounts = User.find({ highestStreakBadge: { $exists: false } }).select('_id').lean();
+  for await (const account of accounts) {
+    const habits = await Habit.find({ userId: account._id, frequency: 'daily' })
+      .select('frequency completionHistory').lean();
+    await User.updateOne({ _id: account._id }, { $max: { highestStreakBadge: historicalBadge(habits) } });
+  }
+}
+
+module.exports = { settleReward, recoverRewards, backfillBadges };
