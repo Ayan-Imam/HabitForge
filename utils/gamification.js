@@ -1,6 +1,11 @@
 const { differenceInCalendarDays, differenceInCalendarWeeks } = require('date-fns');
 
 const CHECK_IN_XP = 10;
+const BADGE_INTERVAL = 50;
+
+function highestBadge(days) {
+  return Math.floor(days / BADGE_INTERVAL) * BADGE_INTERVAL;
+}
 
 function calculateLevel(xp) {
   return Math.floor(Math.sqrt(xp) * 0.1);
@@ -30,4 +35,4 @@ function calculateStreak(history, now = new Date(), frequency = 'daily') {
   return streak;
 }
 
-module.exports = { CHECK_IN_XP, calculateLevel, awardCheckIn, calculateStreak };
+module.exports = { CHECK_IN_XP, calculateLevel, awardCheckIn, calculateStreak, highestBadge };
