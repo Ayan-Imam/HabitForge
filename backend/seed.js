@@ -6,7 +6,7 @@ const mongoose = require('mongoose');
 const { eachDayOfInterval, subDays, startOfDay } = require('date-fns');
 const User = require('../models/User');
 const Habit = require('../models/Habit');
-const { CHECK_IN_XP, calculateLevel, calculateStreak } = require('../utils/gamification');
+const { CHECK_IN_XP, calculateLevel, calculateStreak, historicalBadge } = require('../utils/gamification');
 const demoAccounts = require('../utils/demoAccounts');
 
 const HISTORY_DAYS = 90;
@@ -71,17 +71,18 @@ async function seedAccount({ key, _id: userId, username, email, isPremium, habit
     const id = previous?._id ?? createHash('sha256').update(userId + record.title).digest('hex').slice(0, 24);
     await Habit.replaceOne({ ...match, _id: id }, record, { upsert: true, timestamps: false });
   }
-  const stored = await Habit.find({ userId }).select('completionHistory').lean();
+  const stored = await Habit.find({ userId }).select('frequency completionHistory').lean();
   const total = stored.reduce((sum, habit) => sum + habit.completionHistory.length, 0);
   const xp = total * CHECK_IN_XP;
   const rewardedCounts = Object.fromEntries(
     stored.map(habit => [habit._id.toString(), habit.completionHistory.length]),
   );
+  const highestStreakBadge = historicalBadge(stored);
   const progress = { username, isPremium, xp, level: calculateLevel(xp), rewardedCounts };
   if (account) {
-    await User.updateOne({ _id: userId, email }, { $set: progress });
+    await User.updateOne({ _id: userId, email }, { $set: progress, $max: { highestStreakBadge } });
   } else {
-    await User.create({ _id: userId, email, password: randomUUID(), ...progress });
+    await User.create({ _id: userId, email, password: randomUUID(), highestStreakBadge, ...progress });
   }
   console.log(`${username} seeded: ${HISTORY_DAYS} days, ${stored.length} habits, ${total} check-ins, ${xp} XP, level ${progress.level}`);
 }
