@@ -1,0 +1,119 @@
+.streak-badges {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 1fr);
+  align-items: center;
+  gap: 6%;
+}
+
+.badge-details p {
+  margin: 6px 0 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.badge-details button {
+  color: var(--purple);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.badge-goal {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.badge-goal strong { overflow-wrap: anywhere; }
+.badge-goal span { white-space: nowrap; color: var(--muted); }
+.badge-details progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  background: var(--tint);
+  overflow: hidden;
+  margin-top: 8px;
+  accent-color: var(--purple);
+}
+
+.streak-badges ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.medal {
+  --deep: #a64819;
+  --shine: #ffcd92;
+  position: relative;
+  padding-top: 18px;
+}
+.medal[data-color="1"] { --deep: #3261a5; --shine: #bde5ff; }
+.medal[data-color="2"] { --deep: #a26904; --shine: #ffe88a; }
+.medal[data-color="3"] { --deep: #6a34c4; --shine: #eabfff; }
+
+.medal::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 33px;
+  background: linear-gradient(115deg, var(--deep) 48%, color-mix(in srgb, var(--deep), var(--shine)));
+  clip-path: polygon(0 0, 36% 0, 50% 38%, 64% 0, 100% 0, 68% 100%, 32% 100%);
+}
+
+.medal-face {
+  display: grid;
+  place-content: center;
+  width: 68px;
+  height: 68px;
+  position: relative;
+  border-radius: 50%;
+  text-align: center;
+  color: var(--deep);
+  background: linear-gradient(145deg, #fff, var(--shine) 78%);
+  box-shadow: inset 0 0 0 3px var(--shine), inset 0 0 0 5px currentColor, 0 3px 0 var(--deep);
+}
+.medal-face strong { font-size: 20px; letter-spacing: -.6px; line-height: 1.1; }
+.medal-face span { font-size: 10px; letter-spacing: 1px; font-weight: 800; text-transform: uppercase; }
+.medal-face i {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  height: 23px;
+  width: 23px;
+  border-radius: 50%;
+  color: white;
+  background: #09806b;
+  border: 2px solid var(--surface);
+}
+.medal[data-earned="false"] { filter: saturate(.55); }
+.medal[data-earned="false"] .medal-face {
+  background: color-mix(in srgb, var(--surface) 85%, var(--shine));
+  color: var(--muted);
+  box-shadow: inset 0 0 0 3px var(--shine), inset 0 0 0 5px var(--surface), 0 2px 0 var(--deep);
+}
+.medal[data-earned="false"] i { background: #60677b; }
+
+.badge-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  background: var(--tint);
+  border-radius: 12px;
+  color: var(--purple);
+}
+.badge-notice button { margin-left: auto; display: grid; }

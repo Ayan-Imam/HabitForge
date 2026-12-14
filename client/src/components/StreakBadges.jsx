@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, LockKeyhole } from 'lucide-react';
+import './StreakBadges.css';
 
 function Medal({ days, earned, index }) {
   const Status = earned ? Check : LockKeyhole;
