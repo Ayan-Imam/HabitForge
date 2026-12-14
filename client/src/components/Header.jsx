@@ -9,7 +9,7 @@ export default function Header({ user, account, switchAccount, dark, toggleTheme
     <header>
       <div className="bar">
         <Link className="brand" to="/">
-          <img src={process.env.PUBLIC_URL + '/winged-sun.svg'} alt="" />HabitForge
+          <img src={process.env.PUBLIC_URL + '/anubis.png'} width="48" height="72" alt="" />HabitForge
         </Link>
         <nav aria-label="Main">
           <NavLink to="/">Home</NavLink>
