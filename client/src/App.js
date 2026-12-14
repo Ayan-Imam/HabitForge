@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { useResource } from './api';
 import Dashboard from './components/Dashboard';
@@ -11,9 +11,23 @@ import UpgradePage from './pages/UpgradePage';
 import './App.css';
 import './plans.css';
 
+const titles = {
+  '/': 'Habit tracker', '/dashboard': 'Dashboard', '/analytics': 'Analytics',
+  '/export': 'Export', '/upgrade': 'Pro',
+};
+
 function Workspace({ account, switchAccount, dark, toggleTheme }) {
   const { data: user, error, refresh } = useResource(account, 'account');
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    document.title = 'HabitForge | ' + (titles[pathname] || 'Dashboard');
+    if (hash === '#how-it-works') {
+      document.getElementById('how-it-works')?.scrollIntoView();
+    } else if (window.scrollY) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [pathname, hash]);
 
   return (
     <>
