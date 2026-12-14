@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, ChevronDown, Layers } from 'lucide-react';
+import {
+  ArrowUpRight, CalendarDays, ChartNoAxesColumn, ChevronDown, Flame, Layers, ListChecks, Moon, Sun,
+} from 'lucide-react';
 import { dailyActivity } from './activity';
 import { Consistency, Summary } from './Charts';
 import ActivityHeatmap from './ActivityHeatmap';
@@ -84,18 +86,83 @@ function Analytics({ habits, selected, setSelected, period, setPeriod, dark }) {
   );
 }
 
+function Header({ showHabits, setShowHabits, dark, toggleTheme }) {
+  const demo = userId === demoId;
+  return (
+    <header>
+      <div className="bar">
+        <div className="brand"><span><Flame fill="white" size={24} /></span>HabitForge</div>
+        <nav>
+          <button aria-pressed={!showHabits} onClick={() => setShowHabits(false)}>
+            <ChartNoAxesColumn size={18} />Analytics
+          </button>
+          <button aria-pressed={showHabits} onClick={() => setShowHabits(true)}>
+            <ListChecks size={18} />My habits
+          </button>
+        </nav>
+        <button className="theme" onClick={toggleTheme} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
+          {dark ? <Sun size={20} /> : <Moon size={20} />}
+        </button>
+        <div className="identity">
+          <span>{demo ? 'DU' : 'HF'}</span>{demo ? 'Demo User' : 'My account'}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function HabitList({ habits, open }) {
+  return (
+    <>
+      <h1>My habits</h1>
+      <section className="panel habit-list">
+        {habits.map(habit => (
+          <button key={habit._id} onClick={() => open(habit._id)}>
+            <i style={{ backgroundColor: habit.color }} />
+            <strong>{habit.title}</strong>
+            <span>{habit.completionHistory.length} check-ins</span>
+            <span>{habit.streak} {habit.frequency === 'weekly' ? 'week' : 'day'} streak</span>
+            <ArrowUpRight size={18} />
+          </button>
+        ))}
+      </section>
+    </>
+  );
+}
+
 export default function Dashboard() {
   const { habits, error, retry } = useHabits();
   const [selected, setSelected] = useState('');
   const [period, setPeriod] = useState('30');
 
-  if (error) return <main role="alert">{error} <button onClick={retry}>Retry</button></main>;
-  if (!habits) return <main role="status">Loading activity…</main>;
-  if (!habits.length) return <main>No habits yet. Create a habit to start tracking your activity.</main>;
-  return (
-    <main>
+  const [showHabits, setShowHabits] = useState(false);
+  const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark');
+
+  function toggleTheme() {
+    localStorage.setItem('theme', dark ? 'light' : 'dark');
+    setDark(!dark);
+  }
+
+  function content() {
+    if (error) return <p role="alert">{error} <button onClick={retry}>Retry</button></p>;
+    if (!habits) return <p role="status">Loading activity…</p>;
+    if (!habits.length) return <p>No habits yet. Create a habit to start tracking your activity.</p>;
+    if (showHabits) {
+      return <HabitList habits={habits} open={id => {
+        setSelected(id);
+        setShowHabits(false);
+      }} />;
+    }
+    return (
       <Analytics habits={habits} selected={selected} setSelected={setSelected}
-        period={period} setPeriod={setPeriod} />
-    </main>
+        period={period} setPeriod={setPeriod} dark={dark} />
+    );
+  }
+
+  return (
+    <div className={dark ? 'app dark' : 'app'}>
+      <Header showHabits={showHabits} setShowHabits={setShowHabits} dark={dark} toggleTheme={toggleTheme} />
+      <main>{content()}</main>
+    </div>
   );
 }
