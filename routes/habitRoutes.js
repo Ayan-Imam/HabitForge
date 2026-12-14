@@ -1,5 +1,6 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const { startOfDay, addDays } = require('date-fns');
 const Habit = require('../models/Habit');
 const User = require('../models/User');
 
@@ -76,6 +77,23 @@ router.delete('/:id', async (req, res) => {
   const habit = await Habit.findByIdAndDelete(req.params.id);
   if (!habit) return res.status(404).json({ error: 'Habit not found' });
   res.sendStatus(204);
+});
+
+router.post('/:id/check-in', async (req, res) => {
+  const now = new Date();
+  const today = startOfDay(now);
+  const dayRange = { $gte: today, $lt: addDays(today, 1) };
+
+  // Keep the date check and append in one write so concurrent requests cannot double count.
+  const habit = await Habit.findOneAndUpdate(
+    { _id: req.params.id, completionHistory: { $not: { $elemMatch: dayRange } } },
+    { $push: { completionHistory: now } },
+    { returnDocument: 'after' },
+  );
+  if (!habit && await Habit.exists({ _id: req.params.id })) {
+    return res.status(409).json({ error: 'Already checked in today' });
+  }
+  sendHabit(res, habit);
 });
 
 module.exports = router;
