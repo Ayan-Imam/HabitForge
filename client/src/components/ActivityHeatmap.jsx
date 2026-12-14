@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { format, getISODay } from 'date-fns';
 
 function intensity(count, maximum) {
@@ -6,6 +6,7 @@ function intensity(count, maximum) {
 }
 
 export default function ActivityHeatmap({ days }) {
+  const [highlight, setHighlight] = useState(null);
   const scroll = useRef(null);
   const offset = getISODay(days[0].date) - 1;
   const columns = Math.ceil((days.length + offset) / 7);
@@ -32,7 +33,7 @@ export default function ActivityHeatmap({ days }) {
         </div>
       </div>
       <div className="heat-scroll" ref={scroll}>
-        <div className="calendar" style={{ '--weeks': columns }}>
+        <div className="calendar" style={{ '--weeks': columns }} onPointerLeave={() => setHighlight(null)}>
           {['Mon', 'Wed', 'Fri', 'Sun'].map((day, i) => (
             <span className="weekday" key={day} style={{ gridColumn: 1, gridRow: 2 + i * 2 }}>{day}</span>
           ))}
@@ -47,13 +48,15 @@ export default function ActivityHeatmap({ days }) {
                   <span className="month" style={{ gridColumn: column, gridRow: 1 }}>{format(date, 'MMM')}</span>
                 )}
                 <div className="cell" style={{ gridColumn: column, gridRow: row }} data-level={intensity(count, maximum)}
-                  role="img" aria-label={description} title={description} />
+                  role="img" aria-label={description}
+                  onPointerEnter={() => setHighlight(description)}
+                  onPointerDown={() => setHighlight(description)} />
               </Fragment>
             );
           })}
         </div>
       </div>
-      <p>{total.toLocaleString()} check-ins in the last 365 days</p>
+      <p>{highlight || total.toLocaleString() + ' check-ins in the last 365 days'}</p>
     </section>
   );
 }
