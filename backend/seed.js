@@ -1,4 +1,5 @@
-require('dotenv').config({ quiet: true });
+const path = require('node:path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true });
 
 const { randomUUID } = require('node:crypto');
 const mongoose = require('mongoose');
@@ -68,6 +69,7 @@ async function seedAccount({ _id: userId, username, email, isPremium, habitCount
 
 async function seed() {
   if (process.env.NODE_ENV === 'production') throw new Error('Local demo only');
+  if (!process.env.MONGODB_URI) throw new Error('Set MONGODB_URI in the root .env file');
   await mongoose.connect(process.env.MONGODB_URI);
   for (const account of demoAccounts) await seedAccount(account);
 }
