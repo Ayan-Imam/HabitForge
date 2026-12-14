@@ -1,4 +1,6 @@
-import { eachDayOfInterval, format, startOfDay, subDays } from 'date-fns';
+import {
+  differenceInCalendarDays, differenceInCalendarWeeks, eachDayOfInterval, format, startOfDay, subDays,
+} from 'date-fns';
 
 export function dailyActivity(habits, today) {
   const totals = new Map();
@@ -36,4 +38,21 @@ export function summarize(days) {
     { label: 'Daily average', value: (total / days.length).toFixed(1),
       trend: weeks.map(week => week.reduce((sum, count) => sum + count, 0) / week.length) },
   ];
+}
+
+export function bestStreak(history, frequency) {
+  let previous;
+  let run = 0;
+  let best = 0;
+  for (const instant of history) {
+    const day = new Date(instant);
+    const gap = !previous ? 1 : frequency === 'weekly'
+      ? differenceInCalendarWeeks(day, previous, { weekStartsOn: 1 })
+      : differenceInCalendarDays(day, previous);
+    if (gap === 0) continue;
+    run = gap === 1 ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = day;
+  }
+  return best;
 }
