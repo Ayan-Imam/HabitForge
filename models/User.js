@@ -15,6 +15,8 @@ const userSchema = new mongoose.Schema({
     match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
   },
   password: { type: String, required: true, select: false },
+  xp: { type: Number, default: 0, min: 0 },
+  level: { type: Number, default: 0, min: 0 },
   isPremium: { type: Boolean, default: false },
 }, { timestamps: true });
 
