@@ -31,12 +31,14 @@ function generateHabits(today, userId) {
   }
 
   const histories = habits.map(() => []);
-  const recentCounts = [2, 4, 3, 5, 6, 4, 1, 0, 3, 5, 4, 6, 7, 5, 3, 4, 6, 5, 0, 2, 4, 6, 5, 7, 8, 6, 4, 5, 7, 6];
   const start = subDays(today, HISTORY_DAYS - 1);
   const dates = eachDayOfInterval({ start, end: today });
   for (const [index, date] of dates.entries()) {
-    const age = dates.length - index - 1;
-    const count = recentCounts.at(-age - 1) ?? Math.floor(random() * (habits.length + 1));
+    // Vary the workload by week, with occasional rest days and activity at both ends.
+    const weeklyTarget = 4 + Math.floor(index / 30);
+    const variation = Math.floor(random() * 5) - 2;
+    const restDay = index % 17 === 10 && index !== dates.length - 1;
+    const count = restDay ? 0 : Math.min(habits.length, weeklyTarget + variation);
     const offset = Math.floor(random() * habits.length);
     for (let i = 0; i < count; i++) {
       histories[(offset + i) % habits.length].push(date);
