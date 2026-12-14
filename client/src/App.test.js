@@ -1,6 +1,8 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import App from './App';
 
+jest.mock('react-chartjs-2', () => ({ Line: () => null }));
+
 test('retries a failed history request and displays the empty account state', async () => {
   const original = global.fetch;
   global.fetch = jest.fn()
