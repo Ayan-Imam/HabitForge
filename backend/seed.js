@@ -7,7 +7,6 @@ const { eachDayOfInterval, subDays, startOfDay } = require('date-fns');
 const User = require('../models/User');
 const Habit = require('../models/Habit');
 const { CHECK_IN_XP, calculateLevel, calculateStreak } = require('../utils/gamification');
-
 const demoAccounts = require('../utils/demoAccounts');
 
 const HISTORY_DAYS = 90;
@@ -35,11 +34,11 @@ function generateHabits(today, userId, habitCount) {
   const start = subDays(today, HISTORY_DAYS - 1);
   const dates = eachDayOfInterval({ start, end: today });
   for (const [index, date] of dates.entries()) {
-    // Vary the workload by week, with occasional rest days and activity at both ends.
-    const weeklyTarget = 4 + Math.floor(index / 30);
+    // Increase activity across the three months, with occasional rest days and activity at both ends.
+    const target = 4 + Math.floor(index / 30);
     const variation = Math.floor(random() * 5) - 2;
     const restDay = index % 17 === 10 && index !== dates.length - 1;
-    const count = restDay ? 0 : Math.ceil((weeklyTarget + variation) * templates.length / habits.length);
+    const count = restDay ? 0 : Math.ceil((target + variation) * templates.length / habits.length);
     const offset = Math.floor(random() * templates.length);
     for (let i = 0; i < count; i++) {
       histories[(offset + i) % templates.length].push(date);
@@ -84,7 +83,7 @@ async function seedAccount({ key, _id: userId, username, email, isPremium, habit
   } else {
     await User.create({ _id: userId, email, password: randomUUID(), ...progress });
   }
-  console.log('Demo history ready for', userId);
+  console.log(`${username} seeded: ${HISTORY_DAYS} days, ${stored.length} habits, ${total} check-ins, ${xp} XP, level ${progress.level}`);
 }
 
 async function seed() {
