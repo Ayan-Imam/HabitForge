@@ -1,0 +1,91 @@
+.rings {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 500 / 440;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.rings::before, .flare {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.rings::before {
+  width: 120%;
+  top: 50%;
+  left: 50%;
+  background: radial-gradient(closest-side, #ff501513, #fd4a1221 56%, #ff4e0a0d 70%, transparent);
+  z-index: -1;
+}
+.ring-art { width: 100%; height: 100%; display: block; }
+.dial { color: var(--ink); opacity: .17; }
+.track { stroke: color-mix(in srgb, var(--ink) 10%, var(--page)); }
+.arc { filter: drop-shadow(0 0 7px #ff541b33); }
+.flare {
+  width: 61%;
+  top: 66%;
+  left: 64%;
+  background: radial-gradient(closest-side, #fff 0%, #ffdbb9ee 2%, #ff8956e0 5%, #ff592896 12%,
+    #ff501951 29%, #ff551513 63%, transparent 98%);
+  mix-blend-mode: screen;
+}
+.ring-result {
+  position: absolute;
+  inset: 34% 34%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5cqw;
+  color: var(--ember);
+  pointer-events: none;
+}
+.ring-result svg { width: 10cqw; color: var(--fire); }
+.ring-result strong { font: 400 10cqw/1 var(--display); letter-spacing: -.05em; }
+.ring-result span {
+  font: 500 2.2cqw/1.5 var(--mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.ring-tag {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.65cqw;
+  padding: 2.05cqw 2.8cqw;
+  max-width: 33%;
+  border: 1px solid color-mix(in srgb, var(--ink) 13%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--surface) 97%, var(--ink)), var(--surface));
+  box-shadow: 0 6px 22px #13060321, inset 0 1px #ffffff06;
+  border-radius: 2.4cqw;
+  font-size: 2.65cqw;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.ring-tag span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ring-tag b { color: var(--ember); font-size: 3.1cqw; font-weight: 700; }
+.ring-tag svg { width: 3.4cqw; height: 3.4cqw; stroke-width: 1.7; flex-shrink: 0; }
+.ring-tag:hover { border-color: var(--ember); }
+.ring-tag:hover svg, .ring-tag[aria-pressed=false] svg, .tag-0 svg { color: var(--ember); }
+.tag-0 { right: 9%; top: 8%; }
+.tag-1 { left: 0; top: 24%; }
+.tag-2 { right: 0; top: 48%; }
+.tag-3 { left: 8%; bottom: 12%; }
+@container (max-width: 430px) {
+  .ring-tag { padding: 2.6cqw; border-radius: 3cqw; gap: 1.4cqw; font-size: 3.25cqw; }
+  .ring-tag b { font-size: 3.5cqw; }
+  .ring-tag svg { width: 4cqw; height: 4cqw; }
+  .ring-result span { font-size: 2.6cqw; letter-spacing: .1em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arc { transition: stroke-dashoffset .68s cubic-bezier(.3,.1,.18,1); animation: close-ring 1s ease-out; }
+  .ring-result svg, .flare { animation: ignite .5s .32s both; }
+  .ring-tag { transition: border-color .2s, transform .2s; }
+  .ring-tag:hover { transform: translateY(-3px); }
+  @keyframes close-ring { from { stroke-dashoffset: 100; } }
+  @keyframes ignite { from { opacity: 0; scale: .92; } }
+}
