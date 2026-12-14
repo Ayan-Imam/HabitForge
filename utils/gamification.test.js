@@ -61,3 +61,12 @@ test('previous runs survive gaps but repeated days count only once', () => {
   const history = [...dates, dates.at(-1), addDays(dates.at(-1), 2)];
   assert.equal(historicalBadge([{ frequency: 'daily', completionHistory: history }]), 50);
 });
+
+test('only consecutive days on the same daily habit earn a badge', () => {
+  const dates = consecutiveDays(100);
+  assert.equal(historicalBadge([
+    { frequency: 'weekly', completionHistory: dates },
+    { frequency: 'daily', completionHistory: dates.slice(0, 30) },
+    { frequency: 'daily', completionHistory: dates.slice(30, 60) },
+  ]), 0);
+});
