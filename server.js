@@ -29,7 +29,7 @@ async function start() {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log('Connected to MongoDB');
 
-  app.listen(port, (error) => {
+  app.listen(port, '127.0.0.1', (error) => {
     if (error) {
       console.error('Unable to start HabitForge API:', error.message);
       process.exit(1);
