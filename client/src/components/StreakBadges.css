@@ -40,6 +40,10 @@
   accent-color: var(--ember);
 }
 
+.badge-details progress::-webkit-progress-bar { background: var(--tint); }
+.badge-details progress::-webkit-progress-value { background: var(--ember); border-radius: 8px; }
+.badge-details progress::-moz-progress-bar { background: var(--ember); border-radius: 8px; }
+
 .streak-badges ul {
   list-style: none;
   padding: 0;
