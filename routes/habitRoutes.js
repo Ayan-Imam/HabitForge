@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const { startOfDay, addDays } = require('date-fns');
 const Habit = require('../models/Habit');
 const User = require('../models/User');
+const { calculateStreak } = require('../utils/gamification');
 const { settleReward } = require('../utils/checkInRewards');
 
 const router = express.Router();
@@ -98,15 +99,23 @@ router.post('/:id/check-in', async (req, res) => {
   const today = startOfDay(now);
   const dayRange = { $gte: today, $lt: addDays(today, 1) };
 
+  const streak = calculateStreak([...current.completionHistory, now], now, current.frequency);
+
   // Keep the date check and append in one write so concurrent requests cannot double count.
   const habit = await Habit.findOneAndUpdate(
-    { _id: req.params.id, completionHistory: { $not: { $elemMatch: dayRange } } },
-    { $push: { completionHistory: now } },
+    {
+      _id: current._id,
+      frequency: current.frequency,
+      rewardPending: { $ne: true },
+      completionHistory: { $size: current.completionHistory.length, $not: { $elemMatch: dayRange } },
+    },
+    { $push: { completionHistory: now }, $set: { streak, rewardPending: true } },
     { returnDocument: 'after' },
   );
   if (!habit && await Habit.exists({ _id: req.params.id })) {
     return res.status(409).json({ error: 'Already checked in today' });
   }
+  if (habit) await settleReward(habit);
   sendHabit(res, habit);
 });
 
