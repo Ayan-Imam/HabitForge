@@ -37,7 +37,7 @@ function Workspace({ account, switchAccount, dark, toggleTheme }) {
 }
 
 export default function App() {
-  const [account, setAccount] = useState(() => sessionStorage.getItem('demoAccount') || 'alex');
+  const [account, setAccount] = useState(() => sessionStorage.getItem('demoAccount') || 'demo');
   const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark');
 
   function toggleTheme() {
