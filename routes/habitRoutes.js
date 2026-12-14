@@ -47,4 +47,9 @@ router.post('/', validateOwner, validateFields, async (req, res) => {
   res.status(201).json(habit);
 });
 
+router.get('/', validateOwner, async (req, res) => {
+  const habits = await Habit.find({ userId: res.locals.userId }).sort({ createdAt: 1 });
+  res.json(habits);
+});
+
 module.exports = router;
