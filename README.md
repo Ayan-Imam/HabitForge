@@ -27,3 +27,13 @@ A new session opens **Demo User** on the Pro dashboard. If the tab remembers ano
 The seed covers today and the previous 89 calendar days. With the eight sample habits alone, expect 425 check-ins on 85 active days, 4,250 XP and level 6. The line chart includes five zero-count days. The heatmap covers 365 days, with activity concentrated in the most recent 90.
 
 Rerun `npm run seed:demo` to move the sample window to today. This replaces the Demo User histories for matching sample titles and icons, restores Pro, and recalculates rewards from all of that account's saved check-ins. The script initializes Alex Morgan as a Free account if missing and skips an existing Alex account. Both profiles use the local demo picker.
+
+## Streak calculation
+
+[calculateStreak](utils/gamification.js) reads each habit's completion dates in chronological order. It counts the uninterrupted run ending in the current or immediately preceding period.
+
+1. Empty history gives a streak of zero. For a daily habit, a last check-in before yesterday also gives zero. Yesterday's streak stays active while today is still open.
+2. Starting at the newest completion, count one period. Walk backwards through the history. A gap of one calendar day adds one to the streak. Repeated dates count once. A gap greater than one ends the run.
+3. On check-in, the API includes the new timestamp in that calculation and saves the resulting streak together with the completion. The [habit model](models/Habit.js) recalculates the displayed value on read, so a missed day takes effect even before another check-in.
+
+For example, checking in on Monday and Tuesday gives a streak of two. It stays at two through Wednesday. If Wednesday passes without a check-in, Thursday starts at zero. Checking in on Thursday starts a new streak of one.
