@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const { startOfDay, addDays } = require('date-fns');
 const Habit = require('../models/Habit');
 const User = require('../models/User');
+const { settleReward } = require('../utils/checkInRewards');
 
 const router = express.Router();
 
@@ -74,7 +75,13 @@ async function updateHabit(req, res) {
 }
 
 router.delete('/:id', async (req, res) => {
-  const habit = await Habit.findByIdAndDelete(req.params.id);
+  const pending = await Habit.findOne({ _id: req.params.id, rewardPending: true });
+  if (pending) await settleReward(pending);
+
+  const habit = await Habit.findOneAndDelete({ _id: req.params.id, rewardPending: { $ne: true } });
+  if (!habit && await Habit.exists({ _id: req.params.id })) {
+    return res.status(409).json({ error: 'Check-in in progress. Retry deletion.' });
+  }
   if (!habit) return res.status(404).json({ error: 'Habit not found' });
   res.sendStatus(204);
 });
