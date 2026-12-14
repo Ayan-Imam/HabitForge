@@ -22,7 +22,8 @@ const habits = [
   ['Play guitar', 'music', '#e1a31d'],
 ];
 
-function generateHabits(today, userId) {
+function generateHabits(today, userId, habitCount) {
+  const templates = habits.slice(0, habitCount);
   // A repeatable sample keeps re-runs consistent if seeding is interrupted.
   let state = 42;
   function random() {
@@ -30,7 +31,7 @@ function generateHabits(today, userId) {
     return state / 2147483647;
   }
 
-  const histories = habits.map(() => []);
+  const histories = templates.map(() => []);
   const start = subDays(today, HISTORY_DAYS - 1);
   const dates = eachDayOfInterval({ start, end: today });
   for (const [index, date] of dates.entries()) {
@@ -38,13 +39,13 @@ function generateHabits(today, userId) {
     const weeklyTarget = 4 + Math.floor(index / 30);
     const variation = Math.floor(random() * 5) - 2;
     const restDay = index % 17 === 10 && index !== dates.length - 1;
-    const count = restDay ? 0 : Math.min(habits.length, weeklyTarget + variation);
-    const offset = Math.floor(random() * habits.length);
+    const count = restDay ? 0 : Math.ceil((weeklyTarget + variation) * templates.length / habits.length);
+    const offset = Math.floor(random() * templates.length);
     for (let i = 0; i < count; i++) {
-      histories[(offset + i) % habits.length].push(date);
+      histories[(offset + i) % templates.length].push(date);
     }
   }
-  return habits.map(([title, icon, color], i) => ({
+  return templates.map(([title, icon, color], i) => ({
     userId, title, icon, color,
     updatedAt: today,
     createdAt: start,
@@ -57,7 +58,7 @@ async function seedAccount({ _id: userId, username, email, isPremium, habitCount
   const account = await User.findById(userId);
   if (account && account.email !== email) throw new Error('Demo ID already in use');
 
-  const records = generateHabits(startOfDay(new Date()), userId).slice(0, habitCount);
+  const records = generateHabits(startOfDay(new Date()), userId, habitCount);
   const xp = records.reduce((sum, habit) => sum + habit.completionHistory.length * CHECK_IN_XP, 0);
   if (!account) {
     await User.create({
