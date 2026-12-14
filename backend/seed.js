@@ -59,6 +59,9 @@ async function seedAccount({ key, _id: userId, username, email, isPremium, habit
   if (account && account.email !== email) throw new Error('Demo ID already in use');
 
   if (account && key !== 'demo') return;
+  if (await Habit.exists({ userId, rewardPending: true })) {
+    throw new Error('Restart the API to settle pending check-ins before seeding.');
+  }
 
   const records = generateHabits(today, userId, habitCount);
   for (const record of records) {
@@ -72,7 +75,10 @@ async function seedAccount({ key, _id: userId, username, email, isPremium, habit
   const stored = await Habit.find({ userId }).select('completionHistory').lean();
   const total = stored.reduce((sum, habit) => sum + habit.completionHistory.length, 0);
   const xp = total * CHECK_IN_XP;
-  const progress = { username, isPremium, xp, level: calculateLevel(xp) };
+  const rewardedCounts = Object.fromEntries(
+    stored.map(habit => [habit._id.toString(), habit.completionHistory.length]),
+  );
+  const progress = { username, isPremium, xp, level: calculateLevel(xp), rewardedCounts };
   if (account) {
     await User.updateOne({ _id: userId, email }, { $set: progress });
   } else {
