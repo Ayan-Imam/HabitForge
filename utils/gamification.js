@@ -7,6 +7,11 @@ function highestBadge(days) {
   return Math.floor(days / BADGE_INTERVAL) * BADGE_INTERVAL;
 }
 
+function streakBadges(highest = 0) {
+  const earned = Array.from({ length: highest / BADGE_INTERVAL }, (_, i) => (i + 1) * BADGE_INTERVAL);
+  return { earned, next: highest + BADGE_INTERVAL, interval: BADGE_INTERVAL };
+}
+
 function calculateLevel(xp) {
   return Math.floor(Math.sqrt(xp) * 0.1);
 }
@@ -35,4 +40,4 @@ function calculateStreak(history, now = new Date(), frequency = 'daily') {
   return streak;
 }
 
-module.exports = { CHECK_IN_XP, calculateLevel, awardCheckIn, calculateStreak, highestBadge };
+module.exports = { CHECK_IN_XP, calculateLevel, awardCheckIn, calculateStreak, highestBadge, streakBadges };
