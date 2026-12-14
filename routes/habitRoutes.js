@@ -49,17 +49,25 @@ router.post('/', validateFields, async (req, res) => {
   if (!habit) {
     return res.status(403).json({ error: `Free includes up to ${FREE_LIMIT} habits. Upgrade for unlimited habits.` });
   }
-  res.status(201).json(habit);
+  res.status(201).json(trackingDetails(habit));
 });
 
 router.get('/', async (req, res) => {
   const habits = await Habit.find({ userId: req.user._id }).sort({ createdAt: 1 });
-  res.json(habits);
+  res.json(habits.map(trackingDetails));
 });
+
+function trackingDetails(habit) {
+  const details = habit.toJSON();
+  const today = startOfDay(new Date());
+  details.completionCount = details.completionHistory.length;
+  details.completionHistory = details.completionHistory.filter(date => date >= today);
+  return details;
+}
 
 function sendHabit(res, habit) {
   if (!habit) return res.status(404).json({ error: 'Habit not found' });
-  res.json(habit);
+  res.json(trackingDetails(habit));
 }
 
 router.get('/:id', async (req, res) => {
