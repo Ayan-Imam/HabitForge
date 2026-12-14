@@ -2,7 +2,7 @@
   "short_name": "HabitForge",
   "name": "HabitForge Habit Tracker",
   "icons": [
-    { "src": "winged-sun.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "anubis-icon.png", "sizes": "1254x1254", "type": "image/png" }
   ],
   "start_url": ".",
   "display": "standalone",
