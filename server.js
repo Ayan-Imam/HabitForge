@@ -10,6 +10,13 @@ const port = process.env.PORT || 5000;
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:3000' }));
 app.use(express.json());
 
+app.get('/health', (req, res) => {
+  const connected = mongoose.connection.readyState === 1;
+  res.status(connected ? 200 : 503).json({
+    database: connected ? 'connected' : 'unavailable',
+  });
+});
+
 async function start() {
   if (!process.env.MONGODB_URI) {
     throw new Error('Set MONGODB_URI in .env');
