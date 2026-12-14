@@ -1,4 +1,4 @@
-.usage a, .habit-row span, .new-habit {
+.usage a {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -24,7 +24,7 @@
   box-shadow: 0 4px 12px #ff57262e;
 }
 .plan h1 { margin-bottom: 12px; font-size: clamp(32px, 4vw, 46px); }
-.plan p, .usage p, .habit-row p, .habit-list span {
+.plan p, .usage p {
   color: var(--muted);
   font-weight: 550;
   line-height: 1.6;
@@ -45,50 +45,6 @@
 .plan .primary { width: 100%; margin: 25px 0 12px; }
 .note { font-size: 12px; }
 
-.habit-list progress {
-  width: 100%;
-  margin: 18px 0 12px;
-  height: 8px;
-  border: none;
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--tint);
-  accent-color: var(--ember);
-}
-progress::-webkit-progress-bar { background: var(--tint); }
-progress::-webkit-progress-value { background: var(--ember); border-radius: 8px; }
-.habit-row {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 19px 0;
-}
-.habit-row + .habit-row { border-top: 1px solid var(--line); }
-.habit-row strong { font-size: 16px; }
-.habit-row p, .habit-row span { font-size: 13px; margin-top: 3px; }
-.habit-row span { margin-left: auto; white-space: nowrap; }
-.habit-row span svg { color: #ff8037; }
-.habit-row a, .usage a { color: var(--ember); font-weight: 750; }
-.check-in {
-  padding: 8px;
-  display: grid;
-  place-items: center;
-  background: color-mix(in srgb, currentColor 10%, transparent);
-  border-radius: 12px;
-}
-.check-in:hover:enabled { outline: 2px solid; }
-.new-habit { flex-wrap: wrap; gap: 14px; }
-.new-habit input, .new-habit select {
-  font: inherit;
-  color: inherit;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 10px;
-}
-.new-habit select { appearance: auto; }
-.new-habit input[type=color] { height: 40px; padding: 4px; }
-.new-habit input[name=title] { min-width: 0; flex: 1 1 200px; }
 .usage {
   display: flex;
   justify-content: space-between;
@@ -97,7 +53,7 @@ progress::-webkit-progress-value { background: var(--ember); border-radius: 8px;
   background: linear-gradient(110deg, var(--tint), var(--surface));
 }
 .usage h2 { margin-bottom: 5px; }
-.usage a { white-space: nowrap; }
+.usage a { color: var(--ember); font-weight: 750; white-space: nowrap; }
 
 @media (max-width: 900px) {
   .plan { margin-top: 1vh; }

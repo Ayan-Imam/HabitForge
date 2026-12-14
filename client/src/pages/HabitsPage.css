@@ -1,0 +1,42 @@
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7%;
+  margin-bottom: 14px;
+}
+.app:has(.dashboard) { overflow-x: clip; }
+.momentum { padding-top: 12px; }
+.momentum .eyebrow { color: var(--muted); margin-bottom: 12px; }
+.momentum h1 { font-size: clamp(52px, 6.6vw, 90px); margin-left: -.035em; }
+.momentum h1 span, .day-summary strong, .day-summary svg { color: var(--ember); }
+.day-summary {
+  margin-block: 14px 24px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.day-summary span { display: flex; align-items: center; gap: 5px; }
+.day-summary span::before { content: '·'; color: var(--muted); margin-right: 10px; }
+.momentum .rings { max-width: 540px; margin-inline: auto; }
+.momentum .tag-0 { right: 3%; }
+.momentum .tag-3 { left: 3%; }
+.momentum .ring-tag { padding-inline: 2.2cqw; gap: 1.2cqw; max-width: 37%; }
+@media (max-width: 1050px) {
+  .dashboard { gap: 4%; }
+  .day-summary { font-size: 14px; gap: 10px; }
+}
+@media (max-width: 800px) {
+  .dashboard { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-bottom: 0; }
+  .momentum { padding-inline: 5px; }
+  .momentum h1 { font-size: min(15vw, 78px); }
+  .day-summary { margin-block: 10px 18px; font-size: 13px; }
+  .day-summary span::before { margin-right: 4px; }
+  .momentum .ring-tag { max-width: 38%; }
+}
+@media (max-width: 360px) {
+  .day-summary { gap: 6px; font-size: 12px; }
+}
