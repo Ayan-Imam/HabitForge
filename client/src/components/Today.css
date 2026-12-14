@@ -1,0 +1,82 @@
+.today { position: relative; align-self: start; }
+.today .panel-heading { margin-bottom: 18px; }
+.today h2 { font-size: 25px; letter-spacing: -.045em; }
+.today .primary { padding: 10px 16px; font-size: 13px; gap: 6px; }
+.command, .habit-row, .open-habit, .run, .result { display: flex; align-items: center; }
+.command {
+  gap: 11px;
+  background: var(--page);
+  color: var(--muted);
+  padding: 0 14px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+.command:focus-within { border-color: var(--ember); }
+.command input {
+  color: var(--ink);
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.command input::placeholder { color: var(--muted); }
+.command kbd {
+  padding: 2px 6px;
+  font-size: 12px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+.habit-row + .habit-row, .result + .result { border-top: 1px solid var(--line); }
+.open-habit, .result {
+  text-align: left;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+  color: var(--muted);
+  padding: 11px 0;
+}
+.habit-label {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.habit-label strong { font-weight: 650; }
+.habit-label small { color: var(--muted); display: flex; align-items: center; font-size: 11px; gap: 6px; margin-top: 3px; }
+.habit-label i { width: 6px; height: 6px; border-radius: 50%; }
+.check-in {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 44px;
+  margin: 0 4px 0 -10px;
+  flex-shrink: 0;
+}
+.check-in span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+}
+.check-in[data-completed=true] span { background: var(--fire); color: #17100a; border-color: var(--fire); }
+.check-in:hover:enabled span { background: var(--tint); border-color: var(--ember); }
+.open-habit svg, .result svg { flex-shrink: 0; }
+.run { margin-left: auto; font-weight: 700; color: var(--ember); gap: 5px; white-space: nowrap; }
+.result { width: 100%; padding: 16px 0; overflow-wrap: anywhere; }
+.result svg { width: 18px; height: 18px; color: var(--ember); }
+.result svg:last-child { margin-left: auto; color: var(--muted); }
+.result:hover, .open-habit:hover .habit-label { color: var(--ember); }
+.today .empty { color: var(--muted); margin-block: 30px; }
+@media (max-width: 480px) {
+  .open-habit, .result, .command { gap: 8px; }
+  .habit-label, .run { font-size: 13px; }
+  .check-in { margin-right: 0; }
+  .command { font-size: 13px; padding: 0 10px; }
+  .command kbd { display: none; }
+}
