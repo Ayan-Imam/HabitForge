@@ -12,6 +12,24 @@ function streakBadges(highest = 0) {
   return { earned, next: highest + BADGE_INTERVAL, interval: BADGE_INTERVAL };
 }
 
+// Include completed runs that ended before badges were introduced.
+function historicalBadge(habits) {
+  let best = 0;
+  for (const { frequency, completionHistory } of habits) {
+    if (frequency !== 'daily') continue;
+    let run = 0;
+    let previous;
+    for (const date of completionHistory) {
+      const gap = previous ? differenceInCalendarDays(date, previous) : 1;
+      if (gap === 0) continue;
+      run = gap === 1 ? run + 1 : 1;
+      best = Math.max(best, run);
+      previous = date;
+    }
+  }
+  return highestBadge(best);
+}
+
 function calculateLevel(xp) {
   return Math.floor(Math.sqrt(xp) * 0.1);
 }
@@ -40,4 +58,7 @@ function calculateStreak(history, now = new Date(), frequency = 'daily') {
   return streak;
 }
 
-module.exports = { CHECK_IN_XP, calculateLevel, awardCheckIn, calculateStreak, highestBadge, streakBadges };
+module.exports = {
+  CHECK_IN_XP, calculateLevel, awardCheckIn, calculateStreak,
+  highestBadge, streakBadges, historicalBadge,
+};
