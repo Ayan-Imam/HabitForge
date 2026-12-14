@@ -1,13 +1,45 @@
+@import '@fontsource-variable/manrope';
+
+* { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
 body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: 'Manrope Variable', sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+}
+button, select {
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+button:focus-visible, select:focus-visible {
+  outline: 3px solid #998bff;
+  outline-offset: 2px;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+.app {
+  --page: #f6f7fb;
+  --surface: #fff;
+  --ink: #191e35;
+  --muted: #686f86;
+  --line: #e6e8f1;
+  --purple: #6254eb;
+  --tint: #eeeaff;
+  background: var(--page);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+.dark {
+  color-scheme: dark;
+  --page: #141621;
+  --surface: #1e2130;
+  --ink: #f2f3ff;
+  --muted: #b7bcd0;
+  --line: #32364a;
+  --purple: #a096ff;
+  --tint: #393459;
 }
