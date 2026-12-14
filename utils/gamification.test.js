@@ -14,3 +14,13 @@ test('check-ins award XP for new and existing accounts', () => {
   assert.deepEqual(awardCheckIn(), { xp: 10, level: 0 });
   assert.deepEqual(awardCheckIn(90), { xp: 100, level: 1 });
 });
+
+test('a streak grows across midnight and stays active through the next day', () => {
+  const lastYear = new Date(2025, 11, 31, 23, 59);
+  const newYear = new Date(2026, 0, 1, 0, 1);
+  assert.equal(calculateStreak([], lastYear), 0);
+  assert.equal(calculateStreak([lastYear], lastYear), 1);
+  assert.equal(calculateStreak([lastYear], newYear), 1);
+  assert.equal(calculateStreak([lastYear, newYear], newYear), 2);
+  assert.equal(calculateStreak([lastYear, newYear, newYear], newYear), 2);
+});
