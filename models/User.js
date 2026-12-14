@@ -26,4 +26,11 @@ userSchema.pre('save', async function () {
   this.password = `scrypt:${salt}:${hash.toString('hex')}`;
 });
 
+userSchema.set('toJSON', {
+  transform(document, result) {
+    delete result.password;
+    return result;
+  },
+});
+
 module.exports = mongoose.model('User', userSchema);
