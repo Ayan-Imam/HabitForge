@@ -3,13 +3,14 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true
 
 const { randomUUID } = require('node:crypto');
 const mongoose = require('mongoose');
-const { subDays, startOfDay } = require('date-fns');
+const { eachDayOfInterval, subDays, startOfDay } = require('date-fns');
 const User = require('../models/User');
 const Habit = require('../models/Habit');
 const { CHECK_IN_XP, calculateLevel, calculateStreak } = require('../utils/gamification');
 
 const demoAccounts = require('../utils/demoAccounts');
 
+const HISTORY_DAYS = 90;
 const habits = [
   ['Morning run', 'footprints', '#ff8341'],
   ['Read 20 pages', 'book', '#6557ed'],
@@ -31,9 +32,11 @@ function generateHabits(today, userId) {
 
   const histories = habits.map(() => []);
   const recentCounts = [2, 4, 3, 5, 6, 4, 1, 0, 3, 5, 4, 6, 7, 5, 3, 4, 6, 5, 0, 2, 4, 6, 5, 7, 8, 6, 4, 5, 7, 6];
-  for (let age = 364; age >= 0; age--) {
-    const date = subDays(today, age);
-    const count = recentCounts.at(-age - 1) ?? Math.floor(random() * (age > 200 ? 7 : 9));
+  const start = subDays(today, HISTORY_DAYS - 1);
+  const dates = eachDayOfInterval({ start, end: today });
+  for (const [index, date] of dates.entries()) {
+    const age = dates.length - index - 1;
+    const count = recentCounts.at(-age - 1) ?? Math.floor(random() * (habits.length + 1));
     const offset = Math.floor(random() * habits.length);
     for (let i = 0; i < count; i++) {
       histories[(offset + i) % habits.length].push(date);
@@ -42,7 +45,7 @@ function generateHabits(today, userId) {
   return habits.map(([title, icon, color], i) => ({
     userId, title, icon, color,
     updatedAt: today,
-    createdAt: subDays(today, 364),
+    createdAt: start,
     completionHistory: histories[i],
     streak: calculateStreak(histories[i], today),
   }));
