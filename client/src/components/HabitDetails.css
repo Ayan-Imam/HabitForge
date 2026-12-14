@@ -1,0 +1,23 @@
+.streak-detail { text-align: center; padding-block: 22px 8px; }
+.streak-detail strong {
+  display: block;
+  font: 400 82px/1 var(--display);
+  font-variation-settings: 'opsz' 96;
+  letter-spacing: -.05em;
+}
+.streak-detail .eyebrow { color: var(--ember); margin: 13px 0; }
+.streak-detail p, .personal-best { color: var(--muted); text-align: center; }
+.personal-best { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.personal-best b { color: var(--ink); }
+.detail-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--ember);
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--tint);
+}
