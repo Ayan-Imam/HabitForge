@@ -72,4 +72,10 @@ async function updateHabit(req, res) {
   sendHabit(res, habit);
 }
 
+router.delete('/:id', async (req, res) => {
+  const habit = await Habit.findByIdAndDelete(req.params.id);
+  if (!habit) return res.status(404).json({ error: 'Habit not found' });
+  res.sendStatus(204);
+});
+
 module.exports = router;
