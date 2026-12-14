@@ -7,6 +7,7 @@ const habitSchema = new mongoose.Schema({
   color: { type: String, trim: true, required: true, default: '#16a34a' },
   icon: { type: String, trim: true, required: true, default: 'check' },
   streak: { type: Number, default: 0, min: 0 },
+  completionHistory: { type: [Date], default: [] },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Habit', habitSchema);
