@@ -30,4 +30,4 @@ function calculateStreak(history, now = new Date(), frequency = 'daily') {
   return streak;
 }
 
-module.exports = { calculateLevel, awardCheckIn, calculateStreak };
+module.exports = { CHECK_IN_XP, calculateLevel, awardCheckIn, calculateStreak };
