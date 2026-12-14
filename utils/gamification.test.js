@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calculateLevel, awardCheckIn, calculateStreak } = require('./gamification');
+const { addDays } = require('date-fns');
+const { calculateLevel, awardCheckIn, calculateStreak, highestBadge, historicalBadge, streakBadges } = require('./gamification');
 
 test('levels advance at square-root thresholds', () => {
   assert.equal(calculateLevel(0), 0);
@@ -40,4 +41,13 @@ test('weekly streaks count Monday through Sunday once per week', () => {
   assert.equal(calculateStreak(history, friday, 'weekly'), 2);
   assert.equal(calculateStreak(history, new Date(2026, 0, 18), 'weekly'), 2);
   assert.equal(calculateStreak(history, new Date(2026, 0, 19), 'weekly'), 0);
+});
+
+test('each additional fifty days earns another badge', () => {
+  assert.equal(highestBadge(49), 0);
+  assert.equal(highestBadge(50), 50);
+  assert.equal(highestBadge(99), 50);
+  assert.equal(highestBadge(100), 100);
+  assert.deepEqual(streakBadges(highestBadge(151)).earned, [50, 100, 150]);
+  assert.equal(streakBadges(highestBadge(500)).next, 550);
 });
