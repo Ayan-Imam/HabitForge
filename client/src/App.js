@@ -21,7 +21,7 @@ function Workspace({ account, switchAccount, dark, toggleTheme }) {
         dark={dark} toggleTheme={toggleTheme} />
       <main>
         <Routes>
-          <Route path="/habits" element={<HabitsPage user={user} account={account} />} />
+          <Route path="/habits" element={<HabitsPage user={user} account={account} refreshAccount={refresh} />} />
           <Route path="/upgrade" element={<UpgradePage user={user} account={account} refresh={refresh} />} />
           <Route path="/analytics" element={
             <ProtectedRoute user={user}><Dashboard account={account} dark={dark} /></ProtectedRoute>

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowUpRight, Check, Circle, Flame, Plus } from 'lucide-react';
+import StreakBadges from '../components/StreakBadges';
 import { request, useResource } from '../api';
 
-export default function HabitsPage({ account, user }) {
+export default function HabitsPage({ account, user, refreshAccount }) {
   const { data: habits, error, refresh } = useResource(account, 'habits');
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -13,7 +14,8 @@ export default function HabitsPage({ account, user }) {
     setBusy(true);
     setMessage('');
     try {
-      await request(account, path, { method: 'POST', body });
+      const result = await request(account, path, { method: 'POST', body });
+      if (result.unlockedBadge) refreshAccount({ background: true });
       setCreating(false);
       refresh();
     } catch (failure) {
@@ -55,6 +57,7 @@ export default function HabitsPage({ account, user }) {
         </form>
       )}
       {message && <p role="alert">{message}</p>}
+      {user.badges && <StreakBadges badges={user.badges} habits={habits} />}
       <section className="panel habit-list">
         <div className="panel-heading">
           <h2>Today</h2><span>{done} of {habits.length} complete</span>

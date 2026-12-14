@@ -47,9 +47,9 @@ export function useResource(account, path) {
     };
   }, [account, path, attempt]);
 
-  function refresh() {
+  function refresh({ background = false } = {}) {
     setError(null);
-    setData(null);
+    if (!background) setData(null);
     setAttempt(value => value + 1);
   }
 
