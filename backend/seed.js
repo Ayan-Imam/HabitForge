@@ -54,11 +54,13 @@ function generateHabits(today, userId, habitCount) {
   }));
 }
 
-async function seedAccount({ _id: userId, username, email, isPremium, habitCount }) {
+async function seedAccount({ key, _id: userId, username, email, isPremium, habitCount }, today) {
   const account = await User.findById(userId);
   if (account && account.email !== email) throw new Error('Demo ID already in use');
 
-  const records = generateHabits(startOfDay(new Date()), userId, habitCount);
+  if (account && key !== 'demo') return;
+
+  const records = generateHabits(today, userId, habitCount);
   const xp = records.reduce((sum, habit) => sum + habit.completionHistory.length * CHECK_IN_XP, 0);
   if (!account) {
     await User.create({
@@ -77,7 +79,8 @@ async function seed() {
   if (process.env.NODE_ENV === 'production') throw new Error('Local demo only');
   if (!process.env.MONGODB_URI) throw new Error('Set MONGODB_URI in the root .env file');
   await mongoose.connect(process.env.MONGODB_URI);
-  for (const account of demoAccounts) await seedAccount(account);
+  const today = startOfDay(new Date());
+  for (const account of demoAccounts) await seedAccount(account, today);
 }
 
 seed().catch(error => {
