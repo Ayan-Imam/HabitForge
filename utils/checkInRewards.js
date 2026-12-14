@@ -1,13 +1,15 @@
 const Habit = require('../models/Habit');
 const User = require('../models/User');
-const { awardCheckIn } = require('../utils/gamification');
+const { awardCheckIn, highestBadge } = require('../utils/gamification');
 
-async function creditUser(userId, habitId, count) {
+async function creditUser(habit, count) {
+  const { userId, id: habitId } = habit;
+  const milestone = habit.frequency === 'daily' ? highestBadge(habit.streak) : 0;
   const receipt = `rewardedCounts.${habitId}`;
 
   // Compare and swap XP so simultaneous completions of different habits both count.
   while (true) {
-    const user = await User.findById(userId).select(`xp ${receipt}`).lean();
+    const user = await User.findById(userId).select(`xp highestStreakBadge ${receipt}`).lean();
     if (!user) throw new Error('Habit owner missing during reward processing');
     if (user.rewardedCounts?.[habitId] >= count) return;
 
@@ -15,7 +17,10 @@ async function creditUser(userId, habitId, count) {
     const progress = awardCheckIn(user.xp ?? 0);
     const result = await User.updateOne(
       { _id: userId, xp: previousXp },
-      { $set: { ...progress, [receipt]: count } },
+      {
+        $set: { ...progress, [receipt]: count },
+        $max: { highestStreakBadge: milestone },
+      },
     );
     if (result.matchedCount) return;
   }
@@ -24,7 +29,7 @@ async function creditUser(userId, habitId, count) {
 async function settleReward(habit) {
   if (!habit.rewardPending) return;
   const count = habit.completionHistory.length;
-  await creditUser(habit.userId, habit.id, count);
+  await creditUser(habit, count);
 
   // A delayed retry may only clear its own completion.
   await Habit.updateOne(
