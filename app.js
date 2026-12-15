@@ -20,6 +20,12 @@ module.exports = function createApp({ hosted, password = process.env.DEMO_PASSWO
   });
 
   if (hosted) {
+    app.use((req, res, next) => {
+      res.set('Cache-Control', 'private, no-store');
+      res.set('X-Content-Type-Options', 'nosniff');
+      res.set('X-Frame-Options', 'DENY');
+      next();
+    });
     app.use(demoGate(password));
   } else {
     app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:3000' }));
@@ -34,7 +40,7 @@ module.exports = function createApp({ hosted, password = process.env.DEMO_PASSWO
 
   if (hosted) {
     const build = path.join(__dirname, 'client', 'build');
-    app.use(express.static(build));
+    app.use(express.static(build, { cacheControl: false }));
     app.get(['/dashboard', '/habits', '/analytics', '/export', '/upgrade'], (req, res) => {
       res.sendFile(path.join(build, 'index.html'));
     });
