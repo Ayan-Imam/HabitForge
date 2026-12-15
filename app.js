@@ -1,0 +1,33 @@
+const express = require('express');
+const cors = require('cors');
+const mongoose = require('mongoose');
+const habitRoutes = require('./routes/habitRoutes');
+const currentUser = require('./middleware/currentUser');
+const accountRoutes = require('./routes/accountRoutes');
+const proRoutes = require('./routes/proRoutes');
+const demoGate = require('./middleware/demoGate');
+
+module.exports = function createApp({ hosted, password = process.env.DEMO_PASSWORD }) {
+  const app = express();
+  app.disable('x-powered-by');
+
+  app.get('/health', (req, res) => {
+    const connected = mongoose.connection.readyState === 1;
+    res.status(connected ? 200 : 503).json({
+      database: connected ? 'connected' : 'unavailable',
+    });
+  });
+
+  if (hosted) {
+    app.use(demoGate(password));
+  } else {
+    app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:3000' }));
+  }
+  app.use(express.json());
+  app.use('/api', currentUser);
+  app.use('/api/account', accountRoutes);
+  app.use('/api/habits', habitRoutes);
+  app.use('/api', proRoutes);
+
+  return app;
+};
