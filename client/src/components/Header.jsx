@@ -1,7 +1,29 @@
-import { Link, NavLink } from 'react-router';
-import { ChevronDown, Crown, LockKeyhole, Moon, Sun } from 'lucide-react';
+import { useState } from 'react';
+import { request } from '../api';
+import { Link, NavLink, useNavigate } from 'react-router';
+import { ChevronDown, LogOut, Crown, LockKeyhole, Moon, Sun } from 'lucide-react';
 
-export default function Header({ user, account, switchAccount, dark, toggleTheme }) {
+export default function Header({ user, refresh, dark, toggleTheme }) {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  async function changeSession(key) {
+    setMessage('');
+    setBusy(true);
+    try {
+      await request(user._id, key ? 'auth/switch' : 'auth/logout', {
+        method: 'POST', body: key ? { key } : {},
+      });
+      refresh();
+      navigate(key ? '/dashboard' : '/login', { replace: true });
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const initials = user?.username.split(' ').map(word => word[0]).join('').slice(0, 2);
   const lock = user && !user.isPremium && <LockKeyhole size={13} aria-label="Pro only" />;
 
@@ -21,20 +43,23 @@ export default function Header({ user, account, switchAccount, dark, toggleTheme
           <button className="theme" onClick={toggleTheme} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
             {dark ? <Sun size={19} /> : <Moon size={19} />}
           </button>
-          {user && <>
+          {!user ? <Link className="plan-link" to="/login">Sign in</Link> : <>
             <NavLink className="plan-link" to="/upgrade">
               <Crown size={15} />{user.isPremium ? 'Pro' : 'Upgrade'}
             </NavLink>
-            <label className="identity" title={user.username + ' · Switch demo account'}>
+            {user.demoAccount ? <label className="identity" title={user.username + ' · Switch demo account'}>
               <span>{initials}</span>
-              <select aria-label="Demo account" value={account} onChange={event => switchAccount(event.target.value)}>
+              <select aria-label="Demo account" disabled={busy} value={user.demoAccount} onChange={event => changeSession(event.target.value)}>
                 {user.accounts.map(item => <option key={item.key} value={item.key}>{item.username}</option>)}
               </select>
               <ChevronDown size={15} />
-            </label>
+            </label> : <span className="identity" title={user.username}><span>{initials}</span></span>}
+            <button className="sign-out" disabled={busy} onClick={() => changeSession()}
+              title={'Sign out of ' + user.username} aria-label="Sign out"><LogOut size={19} /></button>
           </>}
         </div>
       </div>
+      {message && <p role="alert">{message}</p>}
     </header>
   );
 }
