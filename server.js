@@ -15,11 +15,9 @@ if (hosted && !existsSync(path.join(__dirname, 'client', 'build', 'index.html'))
   throw new Error('Build the frontend with npm --prefix client run build before starting the hosted demo.');
 }
 
-async function start() {
-  if (!process.env.MONGODB_URI) {
-    throw new Error('Set MONGODB_URI before starting HabitForge');
-  }
+if (!process.env.MONGODB_URI) throw new Error('Set MONGODB_URI before starting HabitForge.');
 
+async function start() {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log('Connected to MongoDB');
 
@@ -37,6 +35,9 @@ async function start() {
 }
 
 start().catch((error) => {
-  console.error('Startup failed:', error.name, error.code || 'Check database settings and network access.');
+  const hint = error.name === 'MongooseServerSelectionError'
+    ? 'Check the Atlas IP access list and cluster availability.'
+    : 'Check the MongoDB connection string and database permissions.';
+  console.error('Startup failed:', error.name, error.code || '', hint);
   process.exit(1);
 });
