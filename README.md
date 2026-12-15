@@ -2,6 +2,10 @@
 
 HabitForge tracks daily and weekly habits. Each check-in earns XP, and the Pro dashboard shows daily check-in counts and a year of activity.
 
+## Pro availability
+
+**Only demo accounts can try the Pro upgrade right now.** The demo simulates the upgrade without charging you. New personal accounts start on the Free plan. We're working on bringing Pro upgrades to personal accounts and plan to make them available soon.
+
 ## Run the demo locally
 
 Use Node.js, npm and a running MongoDB instance. From the project root, install both sets of dependencies.
