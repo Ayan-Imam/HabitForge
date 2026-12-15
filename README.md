@@ -20,6 +20,18 @@ npm start
 
 In another terminal, run `npm --prefix client start` from the same directory. Open [HabitForge](http://localhost:3000). The API listens on port 5000 by default.
 
+## Deploy the shared demo on Render
+
+The [Render Blueprint](render.yaml) builds React and runs Express as one service. The hosted app uses the same origin for pages and API requests. Local development still uses separate servers.
+
+1. Prepare a dedicated Atlas database named `habitforge` with the sample accounts. Give the application user `readWrite` access to that database. Skip seeding if the fixtures already exist.
+2. Open the [Render Dashboard](https://dashboard.render.com/), select **New → Blueprint**, and connect the GitHub repository on `main`. Review the free web service and Singapore region.
+3. Set `MONGODB_URI` to the full Atlas URI including `/habitforge`. Set `DEMO_PASSWORD` to a separate random password of at least 16 characters. Keep both values out of Git and the React environment.
+4. Apply the Blueprint. In the new web service, open **Connect → Outbound** and add the [outbound IP ranges](https://render.com/docs/outbound-ip-addresses) to the Atlas project's IP access list. Retry the deployment if the first connection timed out.
+5. Visit the HTTPS service URL. Enter username `demo` and the value of `DEMO_PASSWORD` in the browser prompt. Check the dashboard, refresh a deep link and verify that `/health` reports a connected database.
+
+Anyone with the demo password shares the same two profiles and can change their habits and plans. Use sample data only. The password gate is for reviewers. A public tracker needs individual accounts and per-user authorization.
+
 ## Explore HabitForge
 
 The [homepage](http://localhost:3000/) explains how check-ins, streaks and badges work. Tap the four sample labels to try the rings. This preview resets when you leave the page and never changes your account.
