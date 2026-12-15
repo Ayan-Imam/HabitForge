@@ -97,3 +97,18 @@ test('sign-in restores a private destination and logout clears the dashboard', a
   expect(await screen.findByLabelText('Email address')).toBeInTheDocument();
   expect(window.location.pathname).toBe('/login');
 });
+
+test('demo login asks for the shared password and handles a rejected attempt', async () => {
+  window.history.replaceState(null, '', '/login?demo');
+  global.fetch = jest.fn(async (url, options) => {
+    if (url.endsWith('/auth/demo') && options.method === 'GET') {
+      return { ok: true, json: async () => ({ passwordRequired: true }) };
+    }
+    return { ok: false, status: 401, json: async () => ({ error: 'Incorrect demo password.' }) };
+  });
+  render(<App />);
+  fireEvent.change(await screen.findByLabelText('Demo password'), { target: { value: 'incorrect' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Open demo' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect demo password.');
+  expect(window.location.pathname).toBe('/login');
+});
