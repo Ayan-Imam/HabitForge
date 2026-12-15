@@ -5,7 +5,6 @@ const { once } = require('node:events');
 const createApp = require('./app');
 
 const password = randomUUID();
-const credentials = value => 'Basic ' + Buffer.from('demo:' + value).toString('base64');
 let server;
 let base;
 
@@ -23,24 +22,23 @@ test('hosted demo refuses to start with an empty or short password', () => {
   }
 });
 
-test('anonymous visitors cannot open the demo or select an account', async () => {
-  for (const path of ['/', '/dashboard', '/api/account', '/api/habits', '/api/export']) {
+test('anonymous visitors cannot select profiles or read private endpoints', async () => {
+  for (const path of ['/api/account', '/api/habits', '/api/export', '/api/analytics']) {
     const response = await fetch(base + path, { headers: { 'X-Demo-Account': 'demo' } });
     assert.equal(response.status, 401);
-    assert.match(response.headers.get('www-authenticate'), /^Basic/);
+    assert.equal(response.headers.get('www-authenticate'), null);
     assert.match(response.headers.get('cache-control'), /no-store/);
   }
 });
 
-test('a wrong password fails and a valid login still requires a known account', async () => {
-  const wrong = await fetch(base + '/', { headers: { authorization: credentials(randomUUID()) } });
-  assert.equal(wrong.status, 401);
-  const unknown = await fetch(base + '/api/account', {
-    headers: { authorization: credentials(password), 'X-Demo-Account': 'unknown' },
+test('rejects an incorrect demo password, malformed signups and unmarked writes', async () => {
+  const post = (path, body, headers = {}) => fetch(base + '/api/auth/' + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body),
   });
-  assert.equal(unknown.status, 401);
-  assert.equal(unknown.headers.get('www-authenticate'), null);
-  assert.deepEqual(await unknown.json(), { error: 'Sign in to continue.' });
+  const appHeaders = { 'X-HabitForge': '1' };
+  assert.equal((await post('logout', {})).status, 403);
+  assert.equal((await post('demo', { password: randomUUID() }, appHeaders)).status, 401);
+  assert.equal((await post('register', { username: 'Reader', email: 'a@b.example', password: 'abc' }, appHeaders)).status, 400);
 });
 
 test('Render can read readiness while the database is offline', async () => {
@@ -58,13 +56,13 @@ test('local development still supports the React dev server', async t => {
   assert.equal(response.headers.get('www-authenticate'), null);
 });
 
-test('hosted deep links and compiled assets load behind the password', {
+test('public login and dashboard routes load the same React app', {
   skip: !require('node:fs').existsSync(require('node:path').join(__dirname, 'client/build/index.html')),
 }, async () => {
-  const headers = { authorization: credentials(password) };
+  const headers = {};
   const html = await (await fetch(base + '/', { headers })).text();
   assert.ok(html.includes('id="root"'));
-  for (const route of ['/dashboard', '/analytics', '/upgrade', '/export', '/habits']) {
+  for (const route of ['/login', '/register', '/dashboard', '/analytics', '/upgrade', '/export', '/habits']) {
     const page = await fetch(base + route, { headers });
     assert.equal(page.status, 200);
     assert.ok(await page.text() === html);
