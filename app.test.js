@@ -22,3 +22,12 @@ test('hosted demo refuses to start with an empty or short password', () => {
     assert.throws(() => createApp({ hosted: true, password: value }), /DEMO_PASSWORD/);
   }
 });
+
+test('anonymous visitors cannot open the demo or select an account', async () => {
+  for (const path of ['/', '/dashboard', '/api/account', '/api/habits', '/api/export']) {
+    const response = await fetch(base + path, { headers: { 'X-Demo-Account': 'demo' } });
+    assert.equal(response.status, 401);
+    assert.match(response.headers.get('www-authenticate'), /^Basic/);
+    assert.match(response.headers.get('cache-control'), /no-store/);
+  }
+});
