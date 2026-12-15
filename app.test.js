@@ -31,3 +31,14 @@ test('anonymous visitors cannot open the demo or select an account', async () =>
     assert.match(response.headers.get('cache-control'), /no-store/);
   }
 });
+
+test('a wrong password fails and a valid login still requires a known account', async () => {
+  const wrong = await fetch(base + '/', { headers: { authorization: credentials(randomUUID()) } });
+  assert.equal(wrong.status, 401);
+  const unknown = await fetch(base + '/api/account', {
+    headers: { authorization: credentials(password), 'X-Demo-Account': 'unknown' },
+  });
+  assert.equal(unknown.status, 401);
+  assert.equal(unknown.headers.get('www-authenticate'), null);
+  assert.deepEqual(await unknown.json(), { error: 'Sign in to continue.' });
+});
