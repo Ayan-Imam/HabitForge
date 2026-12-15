@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: habitforge
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci && npm --prefix client ci --include=dev && npm --prefix client run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: Asia/Kolkata
+      - key: GENERATE_SOURCEMAP
+        value: "false"
+      - key: MONGODB_URI
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
