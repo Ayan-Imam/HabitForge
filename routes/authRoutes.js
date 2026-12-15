@@ -43,5 +43,21 @@ module.exports = function authRoutes(demoPassword) {
     res.status(201).json({ signedIn: true });
   });
 
+  router.post('/login', throttle, async (req, res) => {
+    const email = emailOf(req.body);
+    const password = req.body?.password;
+    if (!email || email.length > 254 || !validPassword(password)) return invalid(res);
+    const user = await User.findOne({ email }).select('+password');
+    const valid = await User.verifyPassword(password, user?.password);
+    if (!valid || !user || demoAccounts.some(item => item._id === user.id)) return invalid(res);
+    await startSession(req, res, user.id);
+    res.sendStatus(204);
+  });
+
+  router.post('/logout', async (req, res) => {
+    await closeSession(req, res);
+    res.sendStatus(204);
+  });
+
   return router;
 };
