@@ -1,0 +1,67 @@
+.auth-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 3vh auto;
+  width: min(100%, 1060px);
+  align-items: center;
+  gap: 5%;
+}
+.auth-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  background: radial-gradient(closest-side, #ff632b2e, transparent);
+}
+.auth-art::before {
+  position: absolute;
+  content: '';
+  width: 77%;
+  aspect-ratio: 1;
+  z-index: -1;
+  border-radius: 50%;
+  border: 1px solid #ff632b80;
+  box-shadow: 0 0 0 18px var(--page), 0 0 0 19px #ff632b55, 0 0 0 38px var(--page), 0 0 0 39px #ff632b33;
+}
+.auth-art img { width: 65%; }
+.auth-content { width: min(100%, 406px); margin-inline: auto; }
+.auth-content .eyebrow, .auth-content em, .auth-alt a, .auth-content [role=alert] { color: var(--ember); }
+.auth-content h1 { font-size: clamp(39px, 4.1vw, 56px); margin: 16px 0; }
+.auth-intro, .auth-alt { color: var(--muted); line-height: 1.6; font-size: 15px; }
+.credentials { display: grid; gap: 20px; margin-top: 30px; }
+.credentials label, .auth-alt a { font-weight: 700; }
+.credentials input {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.secret-field { position: relative; }
+.secret-field input { padding-right: 50px; }
+.secret-field button { position: absolute; inset: 0 0 0 auto; width: 48px; color: var(--muted); }
+.credentials .primary, .demo-link { height: 50px; font-size: 15px; }
+.demo-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  font-weight: 650;
+  margin-top: 14px;
+}
+.demo-link:hover { border-color: var(--ember); }
+.auth-alt { text-align: center; margin-top: 23px; font-size: 14px; }
+.auth-alt a:hover { text-decoration: underline; }
+@media (max-width: 800px) {
+  .auth-page { display: block; padding: 0 6px; }
+  .auth-art { display: none; }
+  .auth-content h1 { font-size: clamp(36px, 9vw, 48px); }
+}
