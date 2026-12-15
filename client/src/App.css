@@ -253,3 +253,16 @@ option { background: var(--surface); }
   .metric { padding: 12px 9px; }
   .metric strong { font-size: 24px; }
 }
+.sign-out { display: grid; place-items: center; color: var(--muted); min-height: 36px; }
+.sign-out:hover { color: var(--ember); }
+@media (max-width: 1000px) {
+  .profile { gap: 7px; }
+}
+@media (max-width: 450px) {
+  .profile .identity:not(label), .profile .identity svg { display: none; }
+  .profile .plan-link { padding: 7px; }
+  .profile .plan-link svg { display: none; }
+}
+@media (max-width: 360px) {
+  .profile:has(.sign-out) .theme { display: none; }
+}
