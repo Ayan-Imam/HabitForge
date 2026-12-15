@@ -1,3 +1,4 @@
+const path = require('node:path');
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
@@ -30,6 +31,14 @@ module.exports = function createApp({ hosted, password = process.env.DEMO_PASSWO
   app.use('/api', proRoutes);
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown API route.' }));
+
+  if (hosted) {
+    const build = path.join(__dirname, 'client', 'build');
+    app.use(express.static(build));
+    app.get(['/dashboard', '/habits', '/analytics', '/export', '/upgrade'], (req, res) => {
+      res.sendFile(path.join(build, 'index.html'));
+    });
+  }
 
   return app;
 };
