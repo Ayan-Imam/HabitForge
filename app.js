@@ -29,5 +29,7 @@ module.exports = function createApp({ hosted, password = process.env.DEMO_PASSWO
   app.use('/api/habits', habitRoutes);
   app.use('/api', proRoutes);
 
+  app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown API route.' }));
+
   return app;
 };
