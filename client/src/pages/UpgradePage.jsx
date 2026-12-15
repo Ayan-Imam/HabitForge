@@ -38,11 +38,13 @@ export default function UpgradePage({ user, account, refresh }) {
           <p>Track more than the {user.freeLimit} habits included with Free.</p></div></li>
       </ul>
       {error && <p role="alert">{error}</p>}
+      {user.demoAccount ? <>
       <button className="primary" disabled={busy} onClick={changePlan}>
         {busy ? 'Changing plan…' : pro ? 'Switch to Free' : 'Activate Pro'}
       </button>
       <p className="note">{pro ? 'Switching plans keeps your habits and history.' :
         'Demo subscription · No payment required'}</p>
+      </> : <p className="note">Plan changes are available in the shared demo only.</p>}
     </section>
   );
 }
