@@ -20,7 +20,15 @@ npm start
 
 In another terminal, run `npm --prefix client start` from the same directory. Open [HabitForge](http://localhost:3000). The API listens on port 5000 by default.
 
-## Deploy the shared demo on Render
+## Accounts and sign-in
+
+The homepage is public. Choose **Get started** to register with a unique username, email and a password of 15–128 characters. New accounts start on Free with no habits. Use [Sign in](http://localhost:3000/login) with the account email and password to return. Email verification and password recovery are not included.
+
+For sample data, choose **Sign in as demo user**. On Render, enter the existing `DEMO_PASSWORD`. Local development skips the demo password if it is unset. Only demo sessions can switch profiles or simulate a plan change.
+
+Sessions expire after seven days. The browser receives an HTTP-only cookie, and MongoDB stores its token hash. Sign out using the exit icon in the header. For local development open the site on `localhost` so the client and API share a cookie host.
+
+## Deploy on Render
 
 The [Render Blueprint](render.yaml) builds React and runs Express as one service. The hosted app uses the same origin for pages and API requests. Local development still uses separate servers.
 
@@ -28,9 +36,9 @@ The [Render Blueprint](render.yaml) builds React and runs Express as one service
 2. Open the [Render Dashboard](https://dashboard.render.com/), select **New → Blueprint**, and connect the GitHub repository on `main`. Review the free web service and Singapore region.
 3. Set `MONGODB_URI` to the full Atlas URI including `/habitforge`. Set `DEMO_PASSWORD` to a separate random password of at least 16 characters. Keep both values out of Git and the React environment.
 4. Apply the Blueprint. In the new web service, open **Connect → Outbound** and add the [outbound IP ranges](https://render.com/docs/outbound-ip-addresses) to the Atlas project's IP access list. Retry the deployment if the first connection timed out.
-5. Visit the HTTPS service URL. Enter username `demo` and the value of `DEMO_PASSWORD` in the browser prompt. Check the dashboard, refresh a deep link and verify that `/health` reports a connected database.
+5. Visit the HTTPS service URL. Choose **Sign in → Sign in as demo user** and enter the demo password. Check the dashboard, refresh a deep link and verify that `/health` reports a connected database.
 
-Anyone with the demo password shares the same two profiles and can change their habits and plans. Use sample data only. The password gate is for reviewers. A public tracker needs individual accounts and per-user authorization.
+Anyone with the demo password shares the same two profiles and can change their habits and plans. Use sample data only.
 
 ## Explore HabitForge
 
@@ -46,7 +54,7 @@ Open the [dashboard](http://localhost:3000/dashboard) to work with saved habits.
 
 ## Verify the 90-day seed
 
-A new session uses **Demo User** by default. If the tab remembers another account, select Demo User in the header. Open [Analytics](http://localhost:3000/analytics) and select **All habits** and **Last 90 days**.
+Sign in to the shared demo and select **Demo User** in the header. Open [Analytics](http://localhost:3000/analytics) and select **All habits** and **Last 90 days**.
 
 The seed covers today and the previous 89 calendar days. With the eight sample habits alone, expect 425 check-ins on 85 active days, 4,250 XP and level 6. The line chart includes five zero-count days. The heatmap covers 365 days, with activity concentrated in the most recent 90.
 
