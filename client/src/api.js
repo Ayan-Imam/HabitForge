@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 
-const base = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5000';
+const base = process.env.NODE_ENV === 'production'
+  ? ''
+  : process.env.REACT_APP_API_URL || 'http://127.0.0.1:5000';
 
 export async function request(account, path, { method = 'GET', body, signal } = {}) {
   const headers = { 'X-Demo-Account': account };
