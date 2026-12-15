@@ -1,0 +1,24 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const { once } = require('node:events');
+const createApp = require('./app');
+
+const password = randomUUID();
+const credentials = value => 'Basic ' + Buffer.from('demo:' + value).toString('base64');
+let server;
+let base;
+
+before(async () => {
+  server = createApp({ hosted: true, password }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  base = 'http://127.0.0.1:' + server.address().port;
+});
+
+after(() => server.close());
+
+test('hosted demo refuses to start with an empty or short password', () => {
+  for (const value of ['', 'short']) {
+    assert.throws(() => createApp({ hosted: true, password: value }), /DEMO_PASSWORD/);
+  }
+});

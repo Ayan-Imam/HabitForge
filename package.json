@@ -6,7 +6,7 @@
   "scripts": {
     "seed:demo": "node backend/seed.js",
     "start": "node server.js",
-    "test": "node --test utils/gamification.test.js"
+    "test": "node --test utils/gamification.test.js app.test.js"
   },
   "keywords": [],
   "author": "",
