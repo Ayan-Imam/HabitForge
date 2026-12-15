@@ -1,19 +1,20 @@
 const User = require('../models/User');
+const Session = require('../models/Session');
+const { currentId } = require('../utils/sessions');
 const demoAccounts = require('../utils/demoAccounts');
 
 module.exports = async function currentUser(req, res, next) {
-  res.set('Cache-Control', 'private, no-store');
-  if (req.user) return next();
+  const id = currentId(req);
+  const session = id && await Session.findOne({ _id: id, expiresAt: { $gt: new Date() } }).lean();
+  const user = session && await User.findById(session.userId)
+    .select('username isPremium highestStreakBadge xp level');
+  if (!user) return res.status(401).json({ error: 'Sign in to continue.' });
 
-  // A demo identity can only select a known fixture. Read its live plan on every request.
-  const account = demoAccounts.find(item => item.key === req.get('X-Demo-Account'));
-  const hosted = process.env.NODE_ENV === 'production' || process.env.RENDER === 'true';
-  if (!account || (hosted && req.auth?.user !== 'demo')) {
-    return res.status(401).json({ error: 'Sign in to continue.' });
+  // Prevent stale tabs from writing to a different profile.
+  if (req.get('X-Profile') && req.get('X-Profile') !== user.id) {
+    return res.status(401).json({ error: 'Your session changed. Please reload.' });
   }
-  const { _id, email } = account;
-  req.user = await User.findOne({ _id, email }).select('username isPremium highestStreakBadge xp level');
-  if (!req.user) return res.status(401).json({ error: 'Demo unavailable. Run npm run seed:demo.' });
-  req.demoAccount = account.key;
+  req.user = user;
+  req.demoAccount = demoAccounts.find(item => item._id === user.id)?.key;
   next();
 };
