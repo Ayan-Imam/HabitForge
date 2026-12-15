@@ -57,3 +57,20 @@ test('local development still supports the React dev server', async t => {
   assert.equal(response.headers.get('access-control-allow-origin'), process.env.CLIENT_ORIGIN || 'http://localhost:3000');
   assert.equal(response.headers.get('www-authenticate'), null);
 });
+
+test('hosted deep links and compiled assets load behind the password', {
+  skip: !require('node:fs').existsSync(require('node:path').join(__dirname, 'client/build/index.html')),
+}, async () => {
+  const headers = { authorization: credentials(password) };
+  const html = await (await fetch(base + '/', { headers })).text();
+  assert.ok(html.includes('id="root"'));
+  for (const route of ['/dashboard', '/analytics', '/upgrade', '/export', '/habits']) {
+    const page = await fetch(base + route, { headers });
+    assert.equal(page.status, 200);
+    assert.ok(await page.text() === html);
+  }
+  const bundle = html.match(/src="(\/static\/js\/main\.[^"]+\.js)"/)[1];
+  const script = await fetch(base + bundle, { headers });
+  assert.equal(script.status, 200);
+  assert.ok(!(await script.text()).includes('127.0.0.1:5000'));
+});
