@@ -29,7 +29,7 @@ function Preview() {
   return <StreakRings habits={habits} preview onSelect={toggle} />;
 }
 
-export default function HomePage() {
+export default function HomePage({ signedIn }) {
   return (
     <div className="home">
       <section className="hero">
@@ -38,7 +38,7 @@ export default function HomePage() {
           <h1>Build your<br /><em>momentum.</em></h1>
           <p className="intro">HabitForge turns daily check-ins into streaks. Close your rings, earn XP, and see your progress grow.</p>
           <div className="hero-actions">
-            <Link className="primary" to="/dashboard">Open dashboard <ArrowRight size={19} /></Link>
+            <Link className="primary" to={signedIn ? '/dashboard' : '/register'}>{signedIn ? 'Open dashboard' : 'Get started'} <ArrowRight size={19} /></Link>
             <a href="#how-it-works">How it works <ArrowDown size={16} /></a>
           </div>
         </div>
