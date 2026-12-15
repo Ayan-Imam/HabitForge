@@ -42,3 +42,9 @@ test('a wrong password fails and a valid login still requires a known account', 
   assert.equal(unknown.headers.get('www-authenticate'), null);
   assert.deepEqual(await unknown.json(), { error: 'Sign in to continue.' });
 });
+
+test('Render can read readiness while the database is offline', async () => {
+  const response = await fetch(base + '/health');
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { database: 'unavailable' });
+});
