@@ -76,4 +76,12 @@ The server uses `startOfDay(now)` and `addDays(today, 1)` from date-fns to get t
 
 Streak gaps use `differenceInCalendarDays` or `differenceInCalendarWeeks`. Calendar arithmetic handles days that last 23 or 25 hours during daylight-saving transitions. The seed follows the timezone of its Node process. The [dashboard](client/src/components/activity.js) groups timestamps in the browser's timezone, so a browser in a different timezone can show a check-in on an adjacent day. For matching local results, run the seed, API and browser in the same timezone.
 
-Run `npm test` for the streak and XP examples, and `npm --prefix client test -- --watchAll=false --runInBand` for the dashboard and access checks.
+## Verify a release
+
+Run the frontend build before the backend tests to include checks for the compiled pages and scripts. The automated tests use local fixtures and require no Atlas credentials.
+
+```sh
+npm --prefix client run build
+npm test
+npm --prefix client test -- --watchAll=false --runInBand
+```
