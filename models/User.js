@@ -1,8 +1,10 @@
-const { randomBytes, scrypt } = require('node:crypto');
+const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
 const { promisify } = require('node:util');
 const mongoose = require('mongoose');
 
 const deriveKey = promisify(scrypt);
+
+const options = { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
 
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, trim: true, unique: true },
@@ -28,9 +30,17 @@ userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
 
   const salt = randomBytes(16).toString('hex');
-  const hash = await deriveKey(this.password, salt, 64);
-  this.password = `scrypt:${salt}:${hash.toString('hex')}`;
+  const hash = await deriveKey(this.password, salt, 64, options);
+  this.password = `scrypt-v2:${salt}:${hash.toString('hex')}`;
 });
+
+// Perform the same expensive operation for unknown emails.
+userSchema.statics.verifyPassword = async function (password, encoded = '') {
+  const [version, salt, hex] = encoded.split(':');
+  const expected = Buffer.from(hex || '', 'hex');
+  const actual = await deriveKey(password, salt || 'missing-user', 64, version === 'scrypt' ? {} : options);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+};
 
 userSchema.set('toJSON', {
   transform(document, result) {
