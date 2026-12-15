@@ -9,7 +9,7 @@ const router = express.Router();
 router.get('/', (req, res) => {
   const accounts = req.demoAccount ? demoAccounts.map(({ key, username }) => ({ key, username })) : [];
   const badges = streakBadges(req.user.highestStreakBadge);
-  res.json({ ...req.user.toJSON(), accounts, freeLimit: FREE_LIMIT, badges });
+  res.json({ ...req.user.toJSON(), accounts, demoAccount: req.demoAccount || null, freeLimit: FREE_LIMIT, badges });
 });
 
 router.put('/plan', async (req, res) => {
