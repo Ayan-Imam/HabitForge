@@ -21,7 +21,7 @@ async function start() {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log('Connected to MongoDB');
 
-  await Habit.init();
+  await Promise.all([Habit.init(), mongoose.model('User').init(), mongoose.model('Session').init()]);
   await backfillBadges();
   await recoverRewards();
 
