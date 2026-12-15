@@ -59,5 +59,31 @@ module.exports = function authRoutes(demoPassword) {
     res.sendStatus(204);
   });
 
+  async function openDemo(req, res, key) {
+    const account = demoAccounts.find(item => item.key === key);
+    if (!account) return res.status(400).json({ error: 'Unknown demo profile.' });
+    const { _id, email } = account;
+    if (!await User.exists({ _id, email })) {
+      return res.status(503).json({ error: 'Demo profiles are unavailable.' });
+    }
+    await startSession(req, res, _id);
+    res.sendStatus(204);
+  }
+
+  router.get('/demo', (req, res) => res.json({ passwordRequired: Boolean(demoPassword) }));
+  router.post('/demo', throttle, async (req, res) => {
+    const hash = text => createHash('sha256').update(text).digest();
+    const value = req.body?.password;
+    if (demoPassword && (typeof value !== 'string' || !timingSafeEqual(hash(value), hash(demoPassword)))) {
+      return res.status(401).json({ error: 'Incorrect demo password.' });
+    }
+    await openDemo(req, res, 'demo');
+  });
+
+  router.post('/switch', currentUser, async (req, res) => {
+    if (!req.demoAccount) return res.status(403).json({ error: 'Demo profiles only.' });
+    await openDemo(req, res, req.body?.key);
+  });
+
   return router;
 };
