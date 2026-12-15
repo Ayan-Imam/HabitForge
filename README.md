@@ -58,50 +58,81 @@ For example, December 14 in India starts at `2026-12-13T18:30:00Z` and ends just
 
 The [charts](client/src/components/activity.js) group activity by the browser's local day. A check-in near midnight can appear on a different chart date if your browser and server use different time zones. For repeatable local tests, use the same time zone for the seed script, API and browser.
 
-## Run the demo locally
+## Run locally
 
-Use Node.js, npm and a running MongoDB instance. From the project root, install both sets of dependencies.
+HabitForge uses React, React Router and Chart.js in the browser, Express and Mongoose on Node.js, MongoDB for storage and date-fns for calendar calculations.
+
+Use Node.js 24 to match deployment, npm and a running MongoDB instance. Run the following from a terminal.
 
 ```sh
+git clone https://github.com/Ayan-Imam/HabitForge.git
+cd HabitForge
 npm ci
 npm --prefix client ci
 ```
 
-For a new checkout, copy `.env.example` to `.env` and set `MONGODB_URI` to a local development database. The sample uses `mongodb://127.0.0.1:27017/habitforge`.
+Copy [.env.example](.env.example) to `.env` in the project root. In PowerShell, run `Copy-Item .env.example .env`. On macOS or Linux, run `cp .env.example .env`. Use a separate development database.
+
+| Variable | Local setup | Render setup |
+| --- | --- | --- |
+| `MONGODB_URI` | `mongodb://127.0.0.1:27017/habitforge` | Atlas connection string including `/habitforge` |
+| `DEMO_PASSWORD` | Optional. Leave unset for password-free local demo access. | Required. Use a separate random password of at least 16 characters. |
+| `PORT` | Defaults to `5000` | Supplied by Render |
+| `CLIENT_ORIGIN` | Defaults to `http://localhost:3000` | The frontend and API share one origin. |
+| `TZ` | Defaults to the Node process time zone | `Asia/Kolkata` |
+
+Keep credentials out of Git and the React environment.
+
+**Terminal 1** — Start the API from the project root. Run `npm run seed:demo` first if you want the demo profiles. Personal registration works without the seed.
 
 ```sh
-node backend/seed.js
 npm start
 ```
 
-In another terminal, run `npm --prefix client start` from the same directory. Open [HabitForge](http://localhost:3000). The API listens on port 5000 by default.
+**Terminal 2** — Start the React development server from the same directory.
 
-## Deploy on Render
+```sh
+npm --prefix client start
+```
 
-The [Render Blueprint](render.yaml) builds React and runs Express as one service. The hosted app uses the same origin for pages and API requests. Local development still uses separate servers.
+Open [localhost:3000](http://localhost:3000/) and check [API health](http://localhost:5000/health). Use `localhost` for both servers so the session cookie works. If you change the local API port, set `REACT_APP_API_URL` in `client/.env` to match.
 
-1. Prepare a dedicated Atlas database named `habitforge` with the sample accounts. Give the application user `readWrite` access to that database. Skip seeding if the fixtures already exist.
-2. Open the [Render Dashboard](https://dashboard.render.com/), select **New → Blueprint**, and connect the GitHub repository on `main`. Review the free web service and Singapore region.
-3. Set `MONGODB_URI` to the full Atlas URI including `/habitforge`. Set `DEMO_PASSWORD` to a separate random password of at least 16 characters. Keep both values out of Git and the React environment.
-4. Apply the Blueprint. In the new web service, open **Connect → Outbound** and add the [outbound IP ranges](https://render.com/docs/outbound-ip-addresses) to the Atlas project's IP access list. Retry the deployment if the first connection timed out.
-5. Visit the HTTPS service URL. Choose **Sign in → Sign in as demo user** and enter the demo password. Check the dashboard, refresh a deep link and verify that `/health` reports a connected database.
+### Verify the 90-day demo
 
-Anyone with the demo password shares the same two profiles and can change their habits and plans. Use sample data only.
+The [seed script](backend/seed.js) creates **Demo User** with Pro and eight habits, plus **Alex Morgan** with Free and two habits. It covers the seed date and the preceding 89 days. Sign in to the [local demo](http://localhost:3000/login?demo), select **Demo User**, then choose **All habits** and **Last 90 days** in Analytics.
 
-## Verify the 90-day seed
+On a fresh seed, expect **425 check-ins across 85 active days**, **4,250 XP** and **level 6**. The shared live demo can change as people use it.
 
-Sign in to the shared demo and select **Demo User** in the header. Open [Analytics](http://localhost:3000/analytics) and select **All habits** and **Last 90 days**.
+> Rerunning `npm run seed:demo` replaces matching sample histories for Demo User, restores Pro and recalculates rewards from that user's saved habits. It leaves an existing Alex Morgan profile alone. Confirm the target database first. The script refuses to run with `NODE_ENV=production`.
 
-The seed covers today and the previous 89 calendar days. With the eight sample habits alone, expect 425 check-ins on 85 active days, 4,250 XP and level 6. The line chart includes five zero-count days. The heatmap covers 365 days, with activity concentrated in the most recent 90.
+## Application structure
 
-Rerun `npm run seed:demo` to move the sample window to today. This replaces the Demo User histories for matching sample titles and icons, restores Pro, and recalculates rewards from all of that account's saved check-ins. The script initializes Alex Morgan as a Free account if missing and skips an existing Alex account. Both profiles use the local demo picker.
+| Area | Implementation |
+| --- | --- |
+| Pages and navigation | [React app](client/src/App.js), [pages](client/src/pages), [components](client/src/components) |
+| API and startup | [Express app](app.js), [server](server.js), [routes](routes) |
+| Accounts and sessions | [Authentication](routes/authRoutes.js), [session handling](utils/sessions.js), [account checks](middleware/currentUser.js) |
+| Storage and rewards | [Mongoose models](models), [game rules](utils/gamification.js), [Free plan limit](utils/habitLimit.js) |
 
-## Verify a release
+The [React API client](client/src/api.js) sends a session cookie with requests. Sessions expire after seven days. The browser receives an HTTP-only cookie and MongoDB stores a hash of the session token. Signing out revokes the session. The API checks account ownership and Pro access on the server.
 
-Run the frontend build before the backend tests to include checks for the compiled pages and scripts. The automated tests use local fixtures and require no Atlas credentials.
+## Test and build
+
+Build the client first so the server tests can check the compiled pages and scripts. The automated tests use local fixtures and don't require Atlas credentials.
 
 ```sh
 npm --prefix client run build
 npm test
 npm --prefix client test -- --watchAll=false --runInBand
 ```
+
+## Deploy on Render
+
+The [Blueprint](render.yaml) deploys `main` as one Node.js web service in Singapore. Render builds the React app, then runs `npm start`. Express serves the compiled frontend and the API from the same origin.
+
+1. Prepare a MongoDB Atlas database named `habitforge`. Give the app's database user `readWrite` access to that database. For a new demo database, run the seed script once from a local environment pointed at the intended database. Skip this if the sample profiles already exist.
+2. In the [Render dashboard](https://dashboard.render.com/), create a Blueprint from the repository's `main` branch using `render.yaml`. Supply `MONGODB_URI` and `DEMO_PASSWORD` as server environment variables.
+3. Add the service's [outbound IP ranges](https://render.com/docs/outbound-ip-addresses) to the Atlas IP access list, one entry per range. Retry the deploy if the initial database connection timed out.
+4. Check [live health](https://habitforge-qjg8.onrender.com/health) for HTTP 200 and `{"database":"connected"}`. Open `/login` and `/register` directly, then refresh a signed-in dashboard. Confirm that signing out returns you to sign-in and that a Free account cannot access Pro analytics or export.
+
+If Render reports `MongooseServerSelectionError` followed by a port warning, check Atlas connectivity first. The server waits for MongoDB before it starts listening.
