@@ -1,5 +1,7 @@
 require('dotenv').config({ quiet: true });
 
+const { existsSync } = require('node:fs');
+const path = require('node:path');
 const mongoose = require('mongoose');
 const { recoverRewards, backfillBadges } = require('./utils/checkInRewards');
 const Habit = require('./models/Habit');
@@ -8,6 +10,10 @@ const createApp = require('./app');
 const hosted = process.env.NODE_ENV === 'production' || process.env.RENDER === 'true';
 const port = process.env.PORT || 5000;
 const app = createApp({ hosted });
+
+if (hosted && !existsSync(path.join(__dirname, 'client', 'build', 'index.html'))) {
+  throw new Error('Build the frontend with npm --prefix client run build before starting the hosted demo.');
+}
 
 async function start() {
   if (!process.env.MONGODB_URI) {
