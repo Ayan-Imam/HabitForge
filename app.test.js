@@ -48,3 +48,12 @@ test('Render can read readiness while the database is offline', async () => {
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { database: 'unavailable' });
 });
+
+test('local development still supports the React dev server', async t => {
+  const local = createApp({ hosted: false }).listen(0, '127.0.0.1');
+  t.after(() => local.close());
+  await once(local, 'listening');
+  const response = await fetch('http://127.0.0.1:' + local.address().port + '/api/account');
+  assert.equal(response.headers.get('access-control-allow-origin'), process.env.CLIENT_ORIGIN || 'http://localhost:3000');
+  assert.equal(response.headers.get('www-authenticate'), null);
+});
